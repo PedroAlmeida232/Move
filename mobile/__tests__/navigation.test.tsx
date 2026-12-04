@@ -114,6 +114,20 @@ describe('abas', () => {
     }
   });
 
+  it('a aba ativa mostra o nome escrito; as outras, só o ícone', async () => {
+    await abrir('/peso');
+
+    expect(screen.getByText('Peso')).toBeOnTheScreen();
+    expect(screen.queryByText('Hoje')).not.toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Hoje' })).toBeOnTheScreen();
+  });
+
+  it('a barra de abas flutua em vidro', async () => {
+    await abrir('/');
+
+    expect(screen.getByTestId('barra-de-abas')).toBeOnTheScreen();
+  });
+
   it('trocar de aba vibra de leve e abre a tela', async () => {
     const user = userEvent.setup();
     const app = await abrir('/');
