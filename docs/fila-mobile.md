@@ -43,6 +43,6 @@ A busca de alimentos vem em três fatias, cada uma útil sozinha: repetir refei�
 
 Design aprovado: https://claude.ai/artifact/42qqU3muoJxeNxNdqwz5se
 
-- [ ] **R01** · [MOB] Base do Ritmo: cores, fontes, logo e ícone · `feature/ritmo-tokens` · depende: —
+- [x] **R01** · [MOB] Base do Ritmo: cores, fontes, logo e ícone · `feature/ritmo-tokens` · depende: —
 - [ ] **R02** · [MOB] Componentes Ritmo e barra de abas flutuante · `feature/ritmo-components` · depende: R01
 - [ ] **R03** · [MOB] Telas no Ritmo (Hoje, Plano, Treino, Dieta, Peso, Progresso, Entrar, Ajustes) · `feature/ritmo-<tela>` · depende: R02
