@@ -1,4 +1,15 @@
-import { fonts, radius, shadow, space, themes, touchTarget, type } from '../src/lib/theme';
+import {
+  FONT_ASSETS,
+  fonts,
+  labelType,
+  numberType,
+  radius,
+  shadow,
+  space,
+  themes,
+  touchTarget,
+  type,
+} from '../src/lib/theme';
 
 // Luminância relativa e razão de contraste (WCAG 2.1), sem biblioteca.
 function luminance(hex: string): number {
@@ -16,14 +27,29 @@ function contrast(a: string, b: string): number {
 }
 
 describe('tema', () => {
-  it('usa o azul do protótipo no claro e no escuro', () => {
-    expect(themes.light.blue).toBe('#2563EB');
-    expect(themes.dark.blue).toBe('#4C8DFF');
+  it('Ritmo: o mesmo azul de ação nos dois temas, com texto branco legível', () => {
+    expect(themes.light.action).toBe('#2B67FA');
+    expect(themes.dark.action).toBe('#2B67FA');
   });
 
-  it('usa fundo claro e fundo preto', () => {
-    expect(themes.light.bg).toBe('#F2F2F7');
-    expect(themes.dark.bg).toBe('#000000');
+  it('Ritmo: noite azulada no escuro e gelo no claro', () => {
+    expect(themes.dark.bg).toBe('#05070D');
+    expect(themes.dark.card).toBe('#121826');
+    expect(themes.light.bg).toBe('#F3F5FA');
+    expect(themes.light.card).toBe('#FFFFFF');
+  });
+
+  it('Ritmo: azul de texto claro no escuro e profundo no claro', () => {
+    expect(themes.dark.blue).toBe('#7FA8FF');
+    expect(themes.light.blue).toBe('#1A4FE0');
+  });
+
+  it('tem as cores novas do Ritmo: fundo fundo, linha e tom apagado', () => {
+    for (const t of [themes.light, themes.dark]) {
+      expect(t.deep).toMatch(/^#[0-9A-F]{6}$/i);
+      expect(t.line).toMatch(/^#[0-9A-F]{6}$/i);
+      expect(t.faint).toMatch(/^#[0-9A-F]{6}$/i);
+    }
   });
 
   it('tem as mesmas chaves nas duas variantes', () => {
@@ -34,6 +60,19 @@ describe('tema', () => {
 
   it('define a fonte do sistema', () => {
     expect(fonts.system).toContain('system-ui');
+  });
+
+  it('Ritmo: Archivo nos títulos, Archivo Narrow nos números e Inter no texto', () => {
+    expect(fonts.display).toBe('Archivo_800ExtraBold');
+    expect(fonts.displayItalic).toBe('Archivo_800ExtraBold_Italic');
+    expect(fonts.number).toBe('ArchivoNarrow_700Bold');
+    expect(fonts.text).toBe('Inter_400Regular');
+    expect(fonts.textSemibold).toBe('Inter_600SemiBold');
+  });
+
+  it('toda fonte usada tem o arquivo carregado no início do app', () => {
+    const usadas = [fonts.display, fonts.displayItalic, fonts.number, fonts.text, fonts.textMedium, fonts.textSemibold];
+    expect(Object.keys(FONT_ASSETS).sort()).toEqual([...new Set(usadas)].sort());
   });
 });
 
@@ -56,9 +95,27 @@ describe('escala de texto', () => {
     expect(type[k].lineHeight).toBeGreaterThan(size);
   });
 
-  it('destaque é semibold e corpo é regular', () => {
-    expect(type.headline.fontWeight).toBe('600');
-    expect(type.body.fontWeight).toBe('400');
+  it('títulos em Archivo, destaque em Inter semibold e corpo em Inter regular', () => {
+    expect(type.largeTitle.fontFamily).toBe(fonts.display);
+    expect(type.title.fontFamily).toBe(fonts.display);
+    expect(type.headline.fontFamily).toBe(fonts.textSemibold);
+    expect(type.body.fontFamily).toBe(fonts.text);
+    expect(type.caption.fontFamily).toBe(fonts.text);
+  });
+
+  it('números grandes em Archivo Narrow, com três tamanhos', () => {
+    expect(Object.keys(numberType).sort()).toEqual(['l', 'm', 'xl']);
+    for (const k of ['xl', 'l', 'm'] as const) {
+      expect(numberType[k].fontFamily).toBe(fonts.number);
+    }
+    expect(numberType.xl.fontSize).toBeGreaterThan(numberType.l.fontSize);
+    expect(numberType.l.fontSize).toBeGreaterThan(numberType.m.fontSize);
+  });
+
+  it('rótulo em caixa alta, pequeno e espaçado', () => {
+    expect(labelType.textTransform).toBe('uppercase');
+    expect(labelType.fontSize).toBe(12);
+    expect(labelType.letterSpacing).toBeGreaterThan(1);
   });
 });
 
@@ -74,6 +131,11 @@ describe('espaços, raios e sombra', () => {
   it('define raios e sombra de card', () => {
     expect(radius.lg).toBeGreaterThan(radius.md);
     expect(shadow.card).toBeDefined();
+  });
+
+  it('Ritmo: cantos generosos, card com 24 e botão com 18', () => {
+    expect(radius.lg).toBe(24);
+    expect(radius.button).toBe(18);
   });
 });
 
@@ -92,6 +154,11 @@ describe('cores', () => {
     it.each(textColors)('%s tem contraste AA sobre o fundo e o card', (c) => {
       expect(contrast(t[c], t.bg)).toBeGreaterThanOrEqual(4.5);
       expect(contrast(t[c], t.card)).toBeGreaterThanOrEqual(4.5);
+    });
+
+    it('tom apagado tem contraste de texto grande (3:1) sobre fundo e card', () => {
+      expect(contrast(t.faint, t.bg)).toBeGreaterThanOrEqual(3);
+      expect(contrast(t.faint, t.card)).toBeGreaterThanOrEqual(3);
     });
 
     it('texto dos botões tem contraste AA', () => {
