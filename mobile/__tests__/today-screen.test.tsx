@@ -6,6 +6,7 @@ import { getAchievements } from '../src/features/progress/api';
 import { getWeights } from '../src/features/weight/api';
 import { getPlan, getWorkouts } from '../src/features/workout/api';
 import { useDisplayName } from '../src/lib/auth';
+import { themes } from '../src/lib/theme';
 import { fakeToday } from '../test-utils/fakeToday';
 import { renderScreen } from '../test-utils/renderScreen';
 
@@ -106,7 +107,35 @@ describe('tela Hoje', () => {
     expect(
       await screen.findByRole('progressbar', { name: 'Missões do dia' }),
     ).toHaveAccessibilityValue({ now: 67 });
-    expect(screen.getByText('2 de 3')).toBeOnTheScreen();
+    expect(screen.getByText('2/3')).toBeOnTheScreen();
+  });
+
+  it('o card do treino de hoje é o bloco azul da tela', async () => {
+    dados();
+    await renderScreen(<Hoje />);
+
+    await screen.findByText('Costas e postura');
+    expect(screen.getByTestId('card-treino')).toHaveStyle({
+      backgroundColor: themes.light.action,
+    });
+  });
+
+  it('o resumo mostra calorias e peso de hoje em blocos', async () => {
+    dados({ meals: [refeicao(1, 30), refeicao(2, 30), refeicao(3, 30), refeicao(4, 30)] });
+    mocks.weights.mockResolvedValue([{ date: '2026-11-20', kg: 81.2, waistCm: null }]);
+    await renderScreen(<Hoje />);
+
+    expect(
+      await screen.findByLabelText('Calorias: 1.200 de 2.000 kcal'),
+    ).toBeOnTheScreen();
+    expect(screen.getByLabelText('Peso: 81,2 kg')).toBeOnTheScreen();
+  });
+
+  it('sem peso registrado, o bloco convida a registrar', async () => {
+    dados();
+    await renderScreen(<Hoje />);
+
+    expect(await screen.findByLabelText('Peso: registrar')).toBeOnTheScreen();
   });
 
   it('lista as missões do dia marcando as feitas', async () => {
