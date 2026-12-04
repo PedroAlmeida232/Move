@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { fonts, space, type, useTheme } from '../../lib/theme';
+import { space, type, useTheme } from '../../lib/theme';
 import { Button } from '../../lib/ui/Button';
 import { Card } from '../../lib/ui/Card';
 import { Icon } from '../../lib/ui/Icon';
@@ -50,8 +50,8 @@ export function WorkoutCard({
 
 const styles = StyleSheet.create({
   texts: { gap: space.xs },
-  caption: { fontFamily: fonts.native, ...type.caption },
-  name: { fontFamily: fonts.native, ...type.title },
-  callout: { fontFamily: fonts.native, ...type.callout },
+  caption: { ...type.caption },
+  name: { ...type.title },
+  callout: { ...type.callout },
   done: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
 });

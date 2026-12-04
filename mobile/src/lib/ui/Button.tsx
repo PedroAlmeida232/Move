@@ -1,6 +1,6 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
 
-import { fonts, radius, space, touchTarget, type, useTheme } from '../theme';
+import { radius, space, touchTarget, type, useTheme } from '../theme';
 
 export function Button({
   title,
@@ -25,8 +25,14 @@ export function Button({
       color: theme.onBlue,
       backgroundColor: danger ? theme.dangerAction : theme.action,
     },
-    secondary: { color: danger ? theme.danger : theme.ink, backgroundColor: theme.fill },
-    text: { color: danger ? theme.danger : theme.blue, backgroundColor: undefined },
+    secondary: {
+      color: danger ? theme.danger : theme.ink,
+      backgroundColor: theme.fill,
+    },
+    text: {
+      color: danger ? theme.danger : theme.blue,
+      backgroundColor: undefined,
+    },
   }[variant];
   return (
     <Pressable
@@ -55,5 +61,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  title: { fontFamily: fonts.native, ...type.headline, textAlign: 'center' },
+  title: { ...type.headline, textAlign: 'center' },
 });

@@ -2,7 +2,7 @@ import { Redirect } from 'expo-router';
 import { type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { fonts, space, type, useTheme } from '../src/lib/theme';
+import { space, type, useTheme } from '../src/lib/theme';
 import { Button } from '../src/lib/ui/Button';
 import { Card } from '../src/lib/ui/Card';
 import { EmptyState } from '../src/lib/ui/EmptyState';
@@ -112,5 +112,5 @@ export default function Catalogo() {
 const styles = StyleSheet.create({
   section: { gap: space.md },
   row: { flexDirection: 'row', gap: space.lg },
-  title: { fontFamily: fonts.native, ...type.title },
+  title: { ...type.title },
 });

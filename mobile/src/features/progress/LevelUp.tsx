@@ -1,6 +1,6 @@
 import { Modal, StyleSheet, Text, View } from 'react-native';
 
-import { fonts, iconSize, radius, space, type, useTheme } from '../../lib/theme';
+import { iconSize, radius, space, type, useTheme } from '../../lib/theme';
 import { Button } from '../../lib/ui/Button';
 import { Icon } from '../../lib/ui/Icon';
 
@@ -67,6 +67,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  title: { fontFamily: fonts.native, ...type.title, textAlign: 'center' },
-  text: { fontFamily: fonts.native, ...type.body, textAlign: 'center' },
+  title: { ...type.title, textAlign: 'center' },
+  text: { ...type.body, textAlign: 'center' },
 });

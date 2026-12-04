@@ -10,7 +10,7 @@ import {
   useProgress,
   type ProgressData,
 } from '../../src/features/progress/useProgress';
-import { fonts, radius, space, type, useTheme } from '../../src/lib/theme';
+import { radius, space, type, useTheme } from '../../src/lib/theme';
 import { deviceTimeZone, todayKey } from '../../src/lib/time';
 import { Card } from '../../src/lib/ui/Card';
 import { ErrorState } from '../../src/lib/ui/ErrorState';
@@ -136,12 +136,18 @@ function Content({ data, today }: { data: ProgressData; today: string }) {
                 color={at ? theme.blue : theme.muted}
               />
               <Text
-                style={[styles.tileName, { color: at ? theme.ink : theme.muted }]}
+                style={[
+                  styles.tileName,
+                  { color: at ? theme.ink : theme.muted },
+                ]}
               >
                 {a.name}
               </Text>
               <Text
-                style={[styles.caption, { color: at ? theme.blue : theme.muted }]}
+                style={[
+                  styles.caption,
+                  { color: at ? theme.blue : theme.muted },
+                ]}
               >
                 {at ? status : a.description}
               </Text>
@@ -156,12 +162,12 @@ function Content({ data, today }: { data: ProgressData; today: string }) {
 const styles = StyleSheet.create({
   level: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
   levelTexts: { flex: 1, gap: space.xs },
-  ringValue: { fontFamily: fonts.native, ...type.title },
-  levelName: { fontFamily: fonts.native, ...type.headline },
-  xp: { fontFamily: fonts.native, ...type.title },
-  callout: { fontFamily: fonts.native, ...type.callout },
+  ringValue: { ...type.title },
+  levelName: { ...type.headline },
+  xp: { ...type.title },
+  callout: { ...type.callout },
   stats: { flexDirection: 'row', gap: space.md },
-  section: { fontFamily: fonts.native, ...type.title },
+  section: { ...type.title },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
   tile: {
     width: '47%',
@@ -170,6 +176,6 @@ const styles = StyleSheet.create({
     padding: space.lg,
     gap: space.xs,
   },
-  tileName: { fontFamily: fonts.native, ...type.headline },
-  caption: { fontFamily: fonts.native, ...type.caption },
+  tileName: { ...type.headline },
+  caption: { ...type.caption },
 });

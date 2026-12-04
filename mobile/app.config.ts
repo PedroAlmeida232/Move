@@ -40,7 +40,7 @@ const config: ExpoConfig = {
     package: 'br.app.movetreino',
     googleServicesFile: firebaseAndroid,
     adaptiveIcon: {
-      backgroundColor: '#2563EB',
+      backgroundColor: '#2E6BFF',
       foregroundImage: './assets/android-icon-foreground.png',
       backgroundImage: './assets/android-icon-background.png',
       monochromeImage: './assets/android-icon-monochrome.png',
@@ -63,8 +63,8 @@ const config: ExpoConfig = {
       {
         image: './assets/splash-icon.png',
         imageWidth: 160,
-        backgroundColor: '#FFFFFF',
-        dark: { backgroundColor: '#000000' },
+        backgroundColor: '#F3F5FA',
+        dark: { backgroundColor: '#05070D' },
       },
     ],
   ],

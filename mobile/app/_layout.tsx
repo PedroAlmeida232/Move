@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 
 import { AuthProvider, useAuth } from '../src/lib/auth';
+import { FontGate } from '../src/lib/fonts';
 
 function Navigator() {
   const { user, loading } = useAuth();
@@ -30,8 +31,10 @@ function Navigator() {
 
 export default function RootLayout() {
   return (
-    <AuthProvider>
-      <Navigator />
-    </AuthProvider>
+    <FontGate>
+      <AuthProvider>
+        <Navigator />
+      </AuthProvider>
+    </FontGate>
   );
 }

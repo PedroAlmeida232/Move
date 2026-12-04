@@ -133,5 +133,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  text: { fontFamily: fonts.native, ...type.headline },
+  text: { ...type.headline },
 });

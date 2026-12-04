@@ -10,14 +10,7 @@ import {
   type LastLoad,
 } from '../../domain/workout';
 import { formatNumber } from '../../domain/format';
-import {
-  fonts,
-  radius,
-  space,
-  touchTarget,
-  type,
-  useTheme,
-} from '../../lib/theme';
+import { radius, space, touchTarget, type, useTheme } from '../../lib/theme';
 import { ErrorText } from '../../lib/ui';
 import { Button } from '../../lib/ui/Button';
 import { Card } from '../../lib/ui/Card';
@@ -188,13 +181,12 @@ export function TodayWorkout({
 const styles = StyleSheet.create({
   stack: { gap: space.md },
   progress: { gap: space.xs },
-  caption: { fontFamily: fonts.native, ...type.caption },
-  exercise: { fontFamily: fonts.native, ...type.headline },
+  caption: { ...type.caption },
+  exercise: { ...type.headline },
   setRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   setNumber: {
     width: space.lg,
     textAlign: 'center',
-    fontFamily: fonts.native,
     ...type.callout,
   },
   input: {
@@ -202,8 +194,7 @@ const styles = StyleSheet.create({
     minHeight: touchTarget,
     borderRadius: radius.md,
     paddingHorizontal: space.md,
-    fontFamily: fonts.native,
     ...type.body,
   },
-  done: { fontFamily: fonts.native, ...type.title, textAlign: 'center' },
+  done: { ...type.title, textAlign: 'center' },
 });

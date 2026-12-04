@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { type Mission } from '../../domain/today';
-import { fonts, space, touchTarget, type, useTheme } from '../../lib/theme';
+import { space, touchTarget, type, useTheme } from '../../lib/theme';
 import { Card } from '../../lib/ui/Card';
 import { Icon } from '../../lib/ui/Icon';
 
@@ -23,10 +23,7 @@ export function MissionsCard({ missions }: { missions: Mission[] }) {
             color={m.done ? theme.sucesso : theme.muted}
           />
           <Text
-            style={[
-              styles.title,
-              { color: m.done ? theme.muted : theme.ink },
-            ]}
+            style={[styles.title, { color: m.done ? theme.muted : theme.ink }]}
           >
             {m.title}
           </Text>
@@ -43,5 +40,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space.md,
   },
-  title: { flex: 1, fontFamily: fonts.native, ...type.body },
+  title: { flex: 1, ...type.body },
 });

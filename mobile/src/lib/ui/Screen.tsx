@@ -1,8 +1,14 @@
 import { type ReactNode } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { fonts, space, type, useTheme } from '../theme';
+import { space, type, useTheme } from '../theme';
 
 export function Screen({
   title,
@@ -70,5 +76,5 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: space.md,
   },
-  title: { flexShrink: 1, fontFamily: fonts.native, ...type.largeTitle },
+  title: { flexShrink: 1, ...type.largeTitle },
 });

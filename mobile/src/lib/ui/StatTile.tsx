@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { fonts, space, type, useTheme } from '../theme';
+import { space, type, useTheme } from '../theme';
 
 /** Número grande com o rótulo embaixo. */
 export function StatTile({
@@ -35,6 +35,6 @@ export function StatTile({
 
 const styles = StyleSheet.create({
   tile: { flex: 1, gap: space.xs },
-  value: { fontFamily: fonts.native, ...type.largeTitle },
-  label: { fontFamily: fonts.native, ...type.caption },
+  value: { ...type.largeTitle },
+  label: { ...type.caption },
 });

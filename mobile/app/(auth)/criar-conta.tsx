@@ -24,7 +24,7 @@ import {
 import { SocialButtons } from '../../src/features/auth/SocialButtons';
 import { useAuth } from '../../src/lib/auth';
 import { POLICY_URL } from '../../src/lib/links';
-import { fonts, type, useTheme } from '../../src/lib/theme';
+import { type, useTheme } from '../../src/lib/theme';
 
 const CONSENT_REQUIRED =
   'Para criar a conta, aceite o uso dos seus dados de saúde.';
@@ -157,7 +157,6 @@ const styles = StyleSheet.create({
   },
   consentText: {
     flex: 1,
-    fontFamily: fonts.native,
     ...type.callout,
   },
 });

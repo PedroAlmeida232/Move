@@ -13,7 +13,6 @@ import { putWeight, type WeightRecord } from '../../src/features/weight/api';
 import { useWeights } from '../../src/features/weight/useWeights';
 import { WeightChart } from '../../src/features/weight/WeightChart';
 import {
-  fonts,
   radius,
   space,
   touchTarget,
@@ -105,7 +104,10 @@ export default function Peso() {
               accessibilityLabel={r.label}
               accessibilityState={{ selected: active }}
               onPress={() => choose(r.key)}
-              style={[styles.segment, active && { backgroundColor: theme.card }]}
+              style={[
+                styles.segment,
+                active && { backgroundColor: theme.card },
+              ]}
             >
               <Text
                 style={[
@@ -218,5 +220,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  segmentLabel: { fontFamily: fonts.native, ...type.callout },
+  segmentLabel: { ...type.callout },
 });

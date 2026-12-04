@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { formatClock } from '../../domain/workout';
-import { fonts, radius, space, type, useTheme } from '../../lib/theme';
+import { radius, space, type, useTheme } from '../../lib/theme';
 import { Button } from '../../lib/ui/Button';
 import { Icon } from '../../lib/ui/Icon';
 
@@ -51,6 +51,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     paddingLeft: space.md,
   },
-  clock: { flex: 1, fontFamily: fonts.native, ...type.headline },
+  clock: { flex: 1, ...type.headline },
   skip: { flexShrink: 0 },
 });

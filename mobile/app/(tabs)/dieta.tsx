@@ -19,7 +19,7 @@ import {
   type Meal,
 } from '../../src/features/meal/api';
 import { GoalBar } from '../../src/features/meal/GoalBar';
-import { fonts, space, type, useTheme } from '../../src/lib/theme';
+import { space, type, useTheme } from '../../src/lib/theme';
 import { todayKey } from '../../src/lib/time';
 import { ErrorText, Field } from '../../src/lib/ui';
 import { Button } from '../../src/lib/ui/Button';
@@ -269,7 +269,9 @@ function AddMealSheet({
         />
       ))}
       {saveError ? (
-        <ErrorText>Não foi possível salvar a refeição. Tente de novo.</ErrorText>
+        <ErrorText>
+          Não foi possível salvar a refeição. Tente de novo.
+        </ErrorText>
       ) : null}
       <Button title="Salvar refeição" onPress={save} loading={busy} />
     </Sheet>
@@ -279,14 +281,13 @@ function AddMealSheet({
 const styles = StyleSheet.create({
   summary: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
   macros: { flex: 1, gap: space.md },
-  ringValue: { fontFamily: fonts.native, ...type.title, textAlign: 'center' },
+  ringValue: { ...type.title, textAlign: 'center' },
   ringCaption: {
-    fontFamily: fonts.native,
     ...type.caption,
     textAlign: 'center',
   },
-  status: { fontFamily: fonts.native, ...type.headline },
+  status: { ...type.headline },
   section: { gap: space.sm },
-  sectionTitle: { fontFamily: fonts.native, ...type.title },
-  caption: { fontFamily: fonts.native, ...type.caption },
+  sectionTitle: { ...type.title },
+  caption: { ...type.caption },
 });

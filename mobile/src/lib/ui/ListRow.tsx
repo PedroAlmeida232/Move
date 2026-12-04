@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { fonts, iconSize, space, touchTarget, type, useTheme } from '../theme';
+import { iconSize, space, touchTarget, type, useTheme } from '../theme';
 import { Icon, type IconName } from './Icon';
 
 export function ListRow({
@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
     gap: space.md,
   },
   texts: { flex: 1 },
-  title: { fontFamily: fonts.native, ...type.body },
-  support: { fontFamily: fonts.native, ...type.callout },
+  title: { ...type.body },
+  support: { ...type.callout },
   value: { flexShrink: 1, textAlign: 'right' },
 });

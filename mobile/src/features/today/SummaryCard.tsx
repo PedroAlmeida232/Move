@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { missionsPct, type Mission } from '../../domain/today';
-import { fonts, space, type, useTheme } from '../../lib/theme';
+import { space, type, useTheme } from '../../lib/theme';
 import { Card } from '../../lib/ui/Card';
 import { ProgressRing } from '../../lib/ui/ProgressRing';
 import { StatTile } from '../../lib/ui/StatTile';
@@ -42,6 +42,6 @@ export function SummaryCard({
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.xl },
   stats: { flex: 1, gap: space.lg },
-  center: { fontFamily: fonts.native, ...type.headline, textAlign: 'center' },
-  caption: { fontFamily: fonts.native, ...type.caption, textAlign: 'center' },
+  center: { ...type.headline, textAlign: 'center' },
+  caption: { ...type.caption, textAlign: 'center' },
 });

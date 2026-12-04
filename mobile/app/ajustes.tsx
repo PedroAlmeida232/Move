@@ -23,14 +23,7 @@ import {
 } from '../src/domain/reminders';
 import { useAuth } from '../src/lib/auth';
 import { POLICY_URL } from '../src/lib/links';
-import {
-  fonts,
-  radius,
-  space,
-  touchTarget,
-  type,
-  useTheme,
-} from '../src/lib/theme';
+import { radius, space, touchTarget, type, useTheme } from '../src/lib/theme';
 import { todayKey } from '../src/lib/time';
 import { ErrorText } from '../src/lib/ui';
 import { Button } from '../src/lib/ui/Button';
@@ -284,7 +277,6 @@ const styles = StyleSheet.create({
   screen: { padding: space.lg, gap: space.xl },
   section: { gap: space.sm },
   sectionTitle: {
-    fontFamily: fonts.native,
     ...type.caption,
     textTransform: 'uppercase',
     paddingHorizontal: space.lg,
@@ -299,7 +291,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  hourText: { fontFamily: fonts.native, ...type.callout },
-  caption: { fontFamily: fonts.native, ...type.caption },
-  text: { fontFamily: fonts.native, ...type.body },
+  hourText: { ...type.callout },
+  caption: { ...type.caption },
+  text: { ...type.body },
 });

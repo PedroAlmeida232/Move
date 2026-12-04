@@ -121,8 +121,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  dayLabel: { fontFamily: fonts.native, ...type.callout },
-  today: { fontWeight: '700' },
+  dayLabel: { ...type.callout },
+  today: { fontFamily: fonts.textSemibold },
   section: { gap: space.sm },
-  dayName: { fontFamily: fonts.native, ...type.title },
+  dayName: { ...type.title },
 });

@@ -18,7 +18,7 @@ import type { Plan, WorkoutInput } from '../../src/features/workout/api';
 import { TodayWorkout } from '../../src/features/workout/TodayWorkout';
 import { usePlan } from '../../src/features/workout/usePlan';
 import { useDisplayName } from '../../src/lib/auth';
-import { fonts, type, useTheme } from '../../src/lib/theme';
+import { type, useTheme } from '../../src/lib/theme';
 import { deviceTimeZone, todayKey } from '../../src/lib/time';
 import { EmptyState } from '../../src/lib/ui/EmptyState';
 import { ErrorState } from '../../src/lib/ui/ErrorState';
@@ -68,7 +68,10 @@ export default function Hoje() {
   let missionsList = null;
   if (progress.state.status === 'loading') {
     summary = <Skeleton height={152} />;
-  } else if (progress.state.status === 'ready' && plan.state.status === 'ready') {
+  } else if (
+    progress.state.status === 'ready' &&
+    plan.state.status === 'ready'
+  ) {
     const data = progress.state.data;
     const missions = missionsOf(data, plan.state.data, todayDate);
     const p = progressOf(data, todayDate);
@@ -160,6 +163,6 @@ export default function Hoje() {
 }
 
 const styles = StyleSheet.create({
-  greeting: { fontFamily: fonts.native, ...type.headline },
-  section: { fontFamily: fonts.native, ...type.title },
+  greeting: { ...type.headline },
+  section: { ...type.title },
 });

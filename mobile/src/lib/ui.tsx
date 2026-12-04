@@ -169,11 +169,11 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     marginBottom: space.lg,
   },
-  title: { fontFamily: fonts.native, fontSize: 34, fontWeight: '700' },
+  title: { fontFamily: fonts.display, fontSize: 34, letterSpacing: -0.6 },
   subtitle: { fontFamily: fonts.native, fontSize: 16, marginBottom: 8 },
   form: { gap: 16, marginTop: 16 },
   field: { gap: 6 },
-  label: { fontFamily: fonts.native, fontSize: 15, fontWeight: '600' },
+  label: { fontFamily: fonts.textSemibold, fontSize: 15 },
   input: {
     fontFamily: fonts.native,
     fontSize: 17,
@@ -189,7 +189,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  buttonText: { fontFamily: fonts.native, fontSize: 17, fontWeight: '600' },
+  buttonText: { fontFamily: fonts.textSemibold, fontSize: 17 },
   link: { minHeight: 44, justifyContent: 'center', alignItems: 'center' },
   linkText: { fontFamily: fonts.native, fontSize: 16 },
 });

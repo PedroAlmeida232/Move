@@ -29,3 +29,10 @@ jest.mock('expo-notifications', () => ({
   cancelScheduledNotificationAsync: jest.fn(),
   SchedulableTriggerInputTypes: { WEEKLY: 'weekly' },
 }));
+
+// Fontes: no Jest não há arquivo para carregar; contam como carregadas.
+jest.mock('expo-font', () => ({
+  useFonts: () => [true, null],
+  isLoaded: () => true,
+  loadAsync: async () => {},
+}));
