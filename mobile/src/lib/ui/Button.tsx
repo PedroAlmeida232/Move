@@ -15,7 +15,8 @@ export function Button({
 }: {
   title: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'text';
+  /** inverse: branco com texto azul, sobre um bloco azul. */
+  variant?: 'primary' | 'secondary' | 'text' | 'inverse';
   loading?: boolean;
   disabled?: boolean;
   /** Ação destrutiva (ex.: excluir a conta): vermelho no lugar do azul. */
@@ -36,6 +37,7 @@ export function Button({
       color: danger ? theme.danger : theme.blue,
       backgroundColor: undefined,
     },
+    inverse: { color: theme.action, backgroundColor: theme.onBlue },
   }[variant];
   return (
     <Pressable
