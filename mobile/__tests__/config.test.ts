@@ -93,8 +93,8 @@ describe('app.config', () => {
         dark: { backgroundColor: string };
       },
     ];
-    expect(splash[1].backgroundColor).toBe('#FFFFFF');
-    expect(splash[1].dark.backgroundColor).toBe('#000000');
+    expect(splash[1].backgroundColor).toBe('#F3F5FA');
+    expect(splash[1].dark.backgroundColor).toBe('#05070D');
 
     const adaptive = config.android?.adaptiveIcon;
     for (const imagem of [
