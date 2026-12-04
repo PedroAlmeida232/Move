@@ -9,6 +9,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { space, type, useTheme } from '../theme';
+import { FLOATING_TAB_SPACE } from './FloatingTabBar';
 
 export function Screen({
   title,
@@ -37,7 +38,7 @@ export function Screen({
         styles.content,
         {
           paddingTop: insets.top + space.lg,
-          paddingBottom: insets.bottom + space.xxl,
+          paddingBottom: insets.bottom + FLOATING_TAB_SPACE,
           paddingLeft: insets.left + space.lg,
           paddingRight: insets.right + space.lg,
         },

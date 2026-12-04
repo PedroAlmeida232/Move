@@ -36,3 +36,9 @@ jest.mock('expo-font', () => ({
   isLoaded: () => true,
   loadAsync: async () => {},
 }));
+
+// Vidro: no Jest o desfoque nativo vira uma View comum com as mesmas props.
+jest.mock('expo-blur', () => {
+  const { View } = jest.requireActual('react-native');
+  return { BlurView: View };
+});

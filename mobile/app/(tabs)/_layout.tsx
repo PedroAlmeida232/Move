@@ -1,8 +1,8 @@
 import * as Haptics from 'expo-haptics';
 import { Tabs } from 'expo-router';
 
-import { Icon, type IconName } from '../../src/lib/ui/Icon';
-import { fonts, useTheme } from '../../src/lib/theme';
+import { FloatingTabBar } from '../../src/lib/ui/FloatingTabBar';
+import { type IconName } from '../../src/lib/ui/Icon';
 
 // Ícone preenchido na aba ativa; a versão "-outline" nas outras.
 export const TAB_ICONS = {
@@ -27,7 +27,6 @@ const ABAS = [
 ] as const;
 
 export default function TabsLayout() {
-  const theme = useTheme();
   return (
     <Tabs
       screenListeners={{
@@ -35,19 +34,8 @@ export default function TabsLayout() {
           Haptics.selectionAsync();
         },
       }}
-      screenOptions={({ route }) => ({
-        headerShown: false,
-        tabBarActiveTintColor: theme.blue,
-        tabBarInactiveTintColor: theme.muted,
-        tabBarStyle: {
-          backgroundColor: theme.card,
-          borderTopColor: theme.sep,
-        },
-        tabBarLabelStyle: { fontFamily: fonts.native },
-        tabBarIcon: ({ focused, color, size }) => (
-          <Icon name={tabIcon(route.name, focused)} color={color as string} size={size} />
-        ),
-      })}
+      tabBar={(props) => <FloatingTabBar {...props} icon={tabIcon} />}
+      screenOptions={{ headerShown: false }}
     >
       {ABAS.map((aba) => (
         <Tabs.Screen

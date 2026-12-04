@@ -1,6 +1,9 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
 
-import { radius, space, touchTarget, type, useTheme } from '../theme';
+import { radius, space, type, useTheme } from '../theme';
+
+// Ritmo: botão alto, fácil de acertar com o dedo suado no meio da série.
+const BUTTON_HEIGHT = 56;
 
 export function Button({
   title,
@@ -54,10 +57,10 @@ export function Button({
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: touchTarget,
+    minHeight: BUTTON_HEIGHT,
     paddingVertical: space.md,
     paddingHorizontal: space.lg,
-    borderRadius: radius.md,
+    borderRadius: radius.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
