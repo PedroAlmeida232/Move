@@ -1,7 +1,7 @@
 import { getAuth, onAuthStateChanged } from '@react-native-firebase/auth';
 import { userEvent } from '@testing-library/react-native';
 import * as Haptics from 'expo-haptics';
-import { act, renderRouter, screen } from 'expo-router/testing-library';
+import { act, renderRouter, screen, within } from 'expo-router/testing-library';
 
 import NotFound from '../app/+not-found';
 import RootLayout from '../app/_layout';
@@ -116,9 +116,10 @@ describe('abas', () => {
 
   it('a aba ativa mostra o nome escrito; as outras, só o ícone', async () => {
     await abrir('/peso');
+    const barra = screen.getByTestId('barra-de-abas');
 
-    expect(screen.getByText('Peso')).toBeOnTheScreen();
-    expect(screen.queryByText('Hoje')).not.toBeOnTheScreen();
+    expect(within(barra).getByText('Peso')).toBeOnTheScreen();
+    expect(within(barra).queryByText('Hoje')).not.toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Hoje' })).toBeOnTheScreen();
   });
 
