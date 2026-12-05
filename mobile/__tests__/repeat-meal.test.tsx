@@ -72,7 +72,9 @@ describe('repetir refeição', () => {
     mocks.post.mockImplementation(async (meal) => ({ id: 'novo', ...meal }));
     const user = await abrirFolha();
 
-    await user.press(await screen.findByRole('button', { name: 'Almoço, 700 kcal' }));
+    await user.press(
+      await screen.findByRole('button', { name: 'Almoço, 700 kcal' }),
+    );
 
     expect(mocks.post).toHaveBeenCalledWith({
       date: HOJE,
@@ -94,10 +96,14 @@ describe('repetir refeição', () => {
     mocks.post.mockRejectedValue(new Error('rede'));
     const user = await abrirFolha();
 
-    await user.press(await screen.findByRole('button', { name: 'Almoço, 700 kcal' }));
+    await user.press(
+      await screen.findByRole('button', { name: 'Almoço, 700 kcal' }),
+    );
 
     expect(
-      await screen.findByText('Não foi possível salvar a refeição. Tente de novo.'),
+      await screen.findByText(
+        'Não foi possível salvar a refeição. Tente de novo.',
+      ),
     ).toBeOnTheScreen();
     expect(screen.getByLabelText('Nome')).toBeOnTheScreen();
   });
@@ -128,7 +134,11 @@ describe('repetir refeição', () => {
     await user.press(screen.getByRole('button', { name: 'Salvar refeição' }));
     await screen.findByText('Faltam 1.500 kcal');
 
-    await user.press(screen.getByRole('button', { name: 'Adicionar refeição' }));
-    expect(screen.getByRole('button', { name: 'Jantar, 500 kcal' })).toBeOnTheScreen();
+    await user.press(
+      screen.getByRole('button', { name: 'Adicionar refeição' }),
+    );
+    expect(
+      screen.getByRole('button', { name: 'Jantar, 500 kcal' }),
+    ).toBeOnTheScreen();
   });
 });

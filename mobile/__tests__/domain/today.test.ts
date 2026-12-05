@@ -49,7 +49,10 @@ describe('dayMissions', () => {
       performedAt: '2026-11-27T01:00:00Z', // 22h do dia 26 em São Paulo
       finished: true,
     };
-    const parcialHoje = { performedAt: '2026-11-27T12:00:00Z', finished: false };
+    const parcialHoje = {
+      performedAt: '2026-11-27T12:00:00Z',
+      finished: false,
+    };
     expect(
       dayMissions({ ...base, sessions: [ontemTarde, parcialHoje] })[0].done,
     ).toBe(false);

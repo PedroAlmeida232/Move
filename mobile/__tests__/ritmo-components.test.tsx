@@ -20,7 +20,9 @@ describe('PulseProgress', () => {
   it('limita o valor entre 0 e 100', async () => {
     await render(<PulseProgress label="XP" value={140} />);
 
-    expect(screen.getByRole('progressbar', { name: 'XP' })).toHaveAccessibilityValue({
+    expect(
+      screen.getByRole('progressbar', { name: 'XP' }),
+    ).toHaveAccessibilityValue({
       now: 100,
     });
   });
@@ -45,7 +47,9 @@ describe('tela com barra de abas flutuante', () => {
       </Screen>,
     );
 
-    const estilo = [screen.getByTestId('tela').props.contentContainerStyle].flat(3);
+    const estilo = [
+      screen.getByTestId('tela').props.contentContainerStyle,
+    ].flat(3);
     const fundo = Object.assign({}, ...estilo);
     expect(fundo.paddingBottom).toBeGreaterThanOrEqual(FLOATING_TAB_SPACE);
   });

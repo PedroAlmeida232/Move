@@ -6,8 +6,16 @@ import {
 
 const plano = {
   days: [
-    { weekday: 5, name: 'Costas', exercises: [{ id: 'e1', name: 'Remada', sets: 3, reps: '10' }] },
-    { weekday: 1, name: 'Peito', exercises: [{ id: 'e2', name: 'Supino', sets: 3, reps: '10' }] },
+    {
+      weekday: 5,
+      name: 'Costas',
+      exercises: [{ id: 'e1', name: 'Remada', sets: 3, reps: '10' }],
+    },
+    {
+      weekday: 1,
+      name: 'Peito',
+      exercises: [{ id: 'e2', name: 'Supino', sets: 3, reps: '10' }],
+    },
     { weekday: 3, name: 'Descanso ativo', exercises: [] },
   ],
 };
@@ -41,7 +49,9 @@ describe('reminderSchedule', () => {
         { weekday: 6, name: 'B', exercises: plano.days[0].exercises },
       ],
     };
-    expect(reminderSchedule('treino', fimDeSemana).map((r) => r.weekday)).toEqual([1, 7]);
+    expect(
+      reminderSchedule('treino', fimDeSemana).map((r) => r.weekday),
+    ).toEqual([1, 7]);
   });
 
   it('sem plano, nenhum lembrete de treino', () => {
@@ -66,7 +76,9 @@ describe('reminderSchedule', () => {
 
 describe('horário do lembrete de treino', () => {
   it('usa o horário escolhido em todos os dias do plano', () => {
-    expect(reminderSchedule('treino', plano, 7).map((r) => r.hour)).toEqual([7, 7]);
+    expect(reminderSchedule('treino', plano, 7).map((r) => r.hour)).toEqual([
+      7, 7,
+    ]);
   });
 
   it('o peso continua aos domingos às 9h, seja qual for o horário do treino', () => {
@@ -80,9 +92,15 @@ describe('horário do lembrete de treino', () => {
 
 describe('hourFromTrigger', () => {
   it('lê a hora do gatilho semanal e do formato de calendário do iOS', () => {
-    expect(hourFromTrigger({ type: 'weekly', weekday: 2, hour: 7, minute: 0 })).toBe(7);
     expect(
-      hourFromTrigger({ type: 'calendar', repeats: true, dateComponents: { weekday: 2, hour: 20 } }),
+      hourFromTrigger({ type: 'weekly', weekday: 2, hour: 7, minute: 0 }),
+    ).toBe(7);
+    expect(
+      hourFromTrigger({
+        type: 'calendar',
+        repeats: true,
+        dateComponents: { weekday: 2, hour: 20 },
+      }),
     ).toBe(20);
   });
 

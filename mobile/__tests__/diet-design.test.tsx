@@ -118,7 +118,9 @@ describe('Dieta: folha de adicionar refeição', () => {
 
     expect(screen.queryByLabelText('Nome')).not.toBeOnTheScreen();
 
-    await user.press(screen.getByRole('button', { name: 'Adicionar refeição' }));
+    await user.press(
+      screen.getByRole('button', { name: 'Adicionar refeição' }),
+    );
     expect(screen.getByLabelText('Nome')).toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: 'Cancelar' }));
@@ -131,7 +133,9 @@ describe('Dieta: folha de adicionar refeição', () => {
     await renderScreen(<Dieta />);
     await screen.findByText('Almoço');
 
-    await user.press(screen.getByRole('button', { name: 'Adicionar refeição' }));
+    await user.press(
+      screen.getByRole('button', { name: 'Adicionar refeição' }),
+    );
     await user.type(screen.getByLabelText('Nome'), 'Lanche');
     await user.type(screen.getByLabelText('Calorias (kcal)'), '-5');
     await user.press(screen.getByRole('button', { name: 'Salvar refeição' }));
@@ -150,7 +154,9 @@ describe('Dieta: folha de adicionar refeição', () => {
     await renderScreen(<Dieta />);
     await screen.findByText('Almoço');
 
-    await user.press(screen.getByRole('button', { name: 'Adicionar refeição' }));
+    await user.press(
+      screen.getByRole('button', { name: 'Adicionar refeição' }),
+    );
     await user.type(screen.getByLabelText('Nome'), 'Jantar');
     await user.type(screen.getByLabelText('Calorias (kcal)'), '700');
     await user.press(screen.getByRole('button', { name: 'Salvar refeição' }));

@@ -154,7 +154,9 @@ describe('tela Progresso', () => {
     historico();
     await renderRouter(rotas, { initialUrl: '/' });
 
-    expect(await screen.findByRole('header', { name: 'Iniciante' })).toBeOnTheScreen();
+    expect(
+      await screen.findByRole('header', { name: 'Iniciante' }),
+    ).toBeOnTheScreen();
     expect(screen.getByLabelText('Sequência atual: 0 dias')).toBeOnTheScreen();
     expect(screen.getByText('Conquistas 0/8')).toBeOnTheScreen();
     expect(screen.getAllByLabelText(/Bloqueada\./)).toHaveLength(8);
@@ -169,7 +171,9 @@ describe('tela Progresso', () => {
     historico({ sessions });
     await renderRouter(rotas, { initialUrl: '/' });
 
-    expect(await screen.findByRole('header', { name: 'Elite' })).toBeOnTheScreen();
+    expect(
+      await screen.findByRole('header', { name: 'Elite' }),
+    ).toBeOnTheScreen();
     expect(screen.getByText('Nível máximo')).toBeOnTheScreen();
   });
 
@@ -211,10 +215,14 @@ describe('tela Progresso', () => {
     });
     await renderRouter(rotas, { initialUrl: '/' });
 
-    const feita = await screen.findByLabelText(/^Primeiro treino\. Desbloqueada/);
+    const feita = await screen.findByLabelText(
+      /^Primeiro treino\. Desbloqueada/,
+    );
     expect(feita).not.toBeDisabled();
     expect(
-      within(feita).getByTestId('icone-trophy', { includeHiddenElements: true }),
+      within(feita).getByTestId('icone-trophy', {
+        includeHiddenElements: true,
+      }),
     ).toBeOnTheScreen();
   });
 
@@ -249,7 +257,9 @@ describe('tela Progresso', () => {
     ).toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Tentar de novo' }));
 
-    expect(await screen.findByRole('header', { name: 'Iniciante' })).toBeOnTheScreen();
+    expect(
+      await screen.findByRole('header', { name: 'Iniciante' }),
+    ).toBeOnTheScreen();
   });
 
   it('mostra o estado de carregando', async () => {

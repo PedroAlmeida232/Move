@@ -22,7 +22,12 @@ const mockDimensions = jest.requireMock(
 ).default as jest.Mock;
 
 function tamanhoDaFonte(fontScale: number) {
-  mockDimensions.mockReturnValue({ width: 390, height: 844, scale: 3, fontScale });
+  mockDimensions.mockReturnValue({
+    width: 390,
+    height: 844,
+    scale: 3,
+    fontScale,
+  });
 }
 
 beforeEach(() => tamanhoDaFonte(1));
@@ -77,9 +82,11 @@ describe('animações leves', () => {
     await render(<Skeleton height={40} />);
     await act(async () => {});
 
-    expect(screen.getByRole('progressbar', { name: 'Carregando' })).toHaveStyle({
-      opacity: 1,
-    });
+    expect(screen.getByRole('progressbar', { name: 'Carregando' })).toHaveStyle(
+      {
+        opacity: 1,
+      },
+    );
   });
 });
 

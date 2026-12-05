@@ -30,7 +30,9 @@ describe('Peso: resumo', () => {
     ]);
     await renderScreen(<Peso />);
 
-    expect(await screen.findByLabelText('Peso atual: 81,2 kg')).toBeOnTheScreen();
+    expect(
+      await screen.findByLabelText('Peso atual: 81,2 kg'),
+    ).toBeOnTheScreen();
     expect(
       screen.getByLabelText('Variação em 90 dias: −0,8 kg'),
     ).toBeOnTheScreen();
@@ -82,7 +84,9 @@ describe('Peso: filtro do período', () => {
 
     await user.press(screen.getByRole('button', { name: '30 dias' }));
     expect(mockGetWeights).toHaveBeenLastCalledWith('2026-10-22', HOJE);
-    expect(await screen.findByLabelText(/Variação em 30 dias/)).toBeOnTheScreen();
+    expect(
+      await screen.findByLabelText(/Variação em 30 dias/),
+    ).toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: 'Tudo' }));
     expect(mockGetWeights).toHaveBeenLastCalledWith();
@@ -104,7 +108,9 @@ describe('Peso: registrar pela folha', () => {
     await user.press(screen.getByRole('button', { name: 'Salvar peso' }));
 
     expect(mockPutWeight).toHaveBeenCalledWith(HOJE, 80.4);
-    expect(await screen.findByLabelText('Peso atual: 80,4 kg')).toBeOnTheScreen();
+    expect(
+      await screen.findByLabelText('Peso atual: 80,4 kg'),
+    ).toBeOnTheScreen();
     expect(screen.queryByLabelText('Peso de hoje (kg)')).not.toBeOnTheScreen();
   });
 });

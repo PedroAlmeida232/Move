@@ -49,7 +49,9 @@ describe('login', () => {
     await render(<SocialButtons />);
 
     const opcoes = { includeHiddenElements: true };
-    expect(screen.getByRole('button', { name: 'Continuar com Apple' })).toBeOnTheScreen();
+    expect(
+      screen.getByRole('button', { name: 'Continuar com Apple' }),
+    ).toBeOnTheScreen();
     expect(screen.getByTestId('icone-logo-apple', opcoes)).toBeOnTheScreen();
     expect(screen.getByTestId('icone-logo-google', opcoes)).toBeOnTheScreen();
   });
@@ -59,8 +61,12 @@ describe('ajustes em lista agrupada', () => {
   it('mostra a conta com o e-mail e a aparência automática', async () => {
     await renderScreen(<Ajustes />);
 
-    expect(screen.getByLabelText('E-mail, pedro@exemplo.com')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Automático' })).toBeOnTheScreen();
+    expect(
+      screen.getByLabelText('E-mail, pedro@exemplo.com'),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByRole('button', { name: 'Automático' }),
+    ).toBeOnTheScreen();
   });
 
   it('a política de privacidade abre o link público', async () => {

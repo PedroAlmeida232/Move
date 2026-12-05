@@ -6,14 +6,17 @@ import path from 'path';
 const ROOT = path.join(__dirname, '..');
 const DIRS = ['app', 'src/features', 'src/lib/ui'];
 const ALLOWED = new Set(['src/lib/theme.ts']);
-const LOOSE = /fontSize|#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?(?:[0-9a-fA-F]{2})?\b/;
+const LOOSE =
+  /fontSize|#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?(?:[0-9a-fA-F]{2})?\b/;
 
 function sourceFiles(dir: string): string[] {
-  return fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((e) => {
-    const rel = path.posix.join(dir, e.name);
-    if (e.isDirectory()) return sourceFiles(rel);
-    return /\.(ts|tsx)$/.test(e.name) ? [rel] : [];
-  });
+  return fs
+    .readdirSync(path.join(ROOT, dir), { withFileTypes: true })
+    .flatMap((e) => {
+      const rel = path.posix.join(dir, e.name);
+      if (e.isDirectory()) return sourceFiles(rel);
+      return /\.(ts|tsx)$/.test(e.name) ? [rel] : [];
+    });
 }
 
 const comValoresSoltos = DIRS.flatMap(sourceFiles)

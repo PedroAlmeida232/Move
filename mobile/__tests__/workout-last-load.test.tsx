@@ -24,21 +24,25 @@ afterEach(() => jest.useRealTimers());
 
 describe('carga da última vez', () => {
   it('mostra a carga anterior e sugere no campo de carga', async () => {
-    await render(<TodayWorkout day={dia} lastLoads={{ e1: { kg: 12.5, reps: 10 } }} />);
+    await render(
+      <TodayWorkout day={dia} lastLoads={{ e1: { kg: 12.5, reps: 10 } }} />,
+    );
 
     expect(screen.getByText('Da última vez: 12,5 kg × 10')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Carga da série 1 de Remada').props.placeholder).toBe(
-      '12,5',
-    );
+    expect(
+      screen.getByLabelText('Carga da série 1 de Remada').props.placeholder,
+    ).toBe('12,5');
   });
 
   it('sem histórico do exercício, não mostra nada', async () => {
-    await render(<TodayWorkout day={dia} lastLoads={{ e1: { kg: 12.5, reps: 10 } }} />);
+    await render(
+      <TodayWorkout day={dia} lastLoads={{ e1: { kg: 12.5, reps: 10 } }} />,
+    );
 
     expect(screen.getAllByText(/Da última vez/)).toHaveLength(1);
-    expect(screen.getByLabelText('Carga da série 1 de Prancha').props.placeholder).toBe(
-      'kg',
-    );
+    expect(
+      screen.getByLabelText('Carga da série 1 de Prancha').props.placeholder,
+    ).toBe('kg');
   });
 });
 
@@ -54,12 +58,16 @@ describe('descanso entre séries', () => {
     await render(<TodayWorkout day={dia} />);
 
     await marcar('Concluir série 1 de Remada');
-    expect(screen.getByRole('timer', { name: 'Descanso: 1:30' })).toBeOnTheScreen();
+    expect(
+      screen.getByRole('timer', { name: 'Descanso: 1:30' }),
+    ).toBeOnTheScreen();
 
     await act(async () => {
       jest.advanceTimersByTime(30_000);
     });
-    expect(screen.getByRole('timer', { name: 'Descanso: 1:00' })).toBeOnTheScreen();
+    expect(
+      screen.getByRole('timer', { name: 'Descanso: 1:00' }),
+    ).toBeOnTheScreen();
   });
 
   it('Pular encerra o descanso', async () => {

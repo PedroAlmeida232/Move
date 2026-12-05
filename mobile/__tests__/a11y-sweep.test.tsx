@@ -84,7 +84,11 @@ beforeEach(() => {
     ],
   });
   api.workout.getWorkouts.mockResolvedValue([]);
-  api.meal.getMeals.mockResolvedValue({ date: '2026-11-27', goals, meals: [refeicao] });
+  api.meal.getMeals.mockResolvedValue({
+    date: '2026-11-27',
+    goals,
+    meals: [refeicao],
+  });
   api.meal.getMealHistory.mockResolvedValue({ goals, meals: [refeicao] });
   api.weight.getWeights.mockResolvedValue([
     { date: '2026-11-01', kg: 82, waistCm: null },
@@ -106,20 +110,23 @@ const TELAS: [string, string][] = [
 ];
 
 describe('VoiceOver em todas as telas', () => {
-  it.each(TELAS)('%s: todo botão e caixa de marcar tem nome', async (url, pronto) => {
-    await renderRouter(rotas, { initialUrl: url });
-    await act(async () => {});
-    await screen.findAllByText(pronto);
+  it.each(TELAS)(
+    '%s: todo botão e caixa de marcar tem nome',
+    async (url, pronto) => {
+      await renderRouter(rotas, { initialUrl: url });
+      await act(async () => {});
+      await screen.findAllByText(pronto);
 
-    const controles = [
-      ...screen.queryAllByRole('button'),
-      ...screen.queryAllByRole('checkbox'),
-    ];
-    expect(controles.length).toBeGreaterThan(0);
-    for (const c of controles) {
-      expect(c.props.accessibilityLabel?.trim() || '').not.toBe('');
-    }
-  });
+      const controles = [
+        ...screen.queryAllByRole('button'),
+        ...screen.queryAllByRole('checkbox'),
+      ];
+      expect(controles.length).toBeGreaterThan(0);
+      for (const c of controles) {
+        expect(c.props.accessibilityLabel?.trim() || '').not.toBe('');
+      }
+    },
+  );
 
   it.each(TELAS.filter(([url]) => url !== '/ajustes'))(
     '%s: o título grande é o primeiro cabeçalho da tela',
@@ -128,7 +135,13 @@ describe('VoiceOver em todas as telas', () => {
       await act(async () => {});
       await screen.findAllByText(pronto);
 
-      const titulos = { '/': 'Hoje', '/plano': 'Plano', '/dieta': 'Dieta', '/peso': 'Peso', '/progresso': 'Progresso' } as Record<string, string>;
+      const titulos = {
+        '/': 'Hoje',
+        '/plano': 'Plano',
+        '/dieta': 'Dieta',
+        '/peso': 'Peso',
+        '/progresso': 'Progresso',
+      } as Record<string, string>;
       expect(screen.getAllByRole('header')[0]).toHaveTextContent(titulos[url]);
     },
   );

@@ -227,7 +227,9 @@ describe('tela Peso', () => {
     ).toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Tentar de novo' }));
 
-    expect(await screen.findByLabelText('Peso atual: 81,2 kg')).toBeOnTheScreen();
+    expect(
+      await screen.findByLabelText('Peso atual: 81,2 kg'),
+    ).toBeOnTheScreen();
   });
 
   async function registrar(user: User, texto: string) {

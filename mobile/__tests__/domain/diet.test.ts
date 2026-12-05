@@ -117,7 +117,10 @@ describe('recentMeals', () => {
 
   it('mais recentes primeiro, só com os valores da refeição', () => {
     expect(
-      recentMeals([meal('2026-11-20', 'Almoço'), meal('2026-11-22', 'Jantar', 600)]),
+      recentMeals([
+        meal('2026-11-20', 'Almoço'),
+        meal('2026-11-22', 'Jantar', 600),
+      ]),
     ).toEqual([
       { name: 'Jantar', kcal: 600, protein: 10, carbs: 5, fat: 2 },
       { name: 'Almoço', kcal: 100, protein: 10, carbs: 5, fat: 2 },

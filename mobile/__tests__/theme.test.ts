@@ -71,8 +71,17 @@ describe('tema', () => {
   });
 
   it('toda fonte usada tem o arquivo carregado no início do app', () => {
-    const usadas = [fonts.display, fonts.displayItalic, fonts.number, fonts.text, fonts.textMedium, fonts.textSemibold];
-    expect(Object.keys(FONT_ASSETS).sort()).toEqual([...new Set(usadas)].sort());
+    const usadas = [
+      fonts.display,
+      fonts.displayItalic,
+      fonts.number,
+      fonts.text,
+      fonts.textMedium,
+      fonts.textSemibold,
+    ];
+    expect(Object.keys(FONT_ASSETS).sort()).toEqual(
+      [...new Set(usadas)].sort(),
+    );
   });
 });
 
@@ -90,10 +99,13 @@ describe('escala de texto', () => {
     ['body', 17],
     ['callout', 15],
     ['caption', 13],
-  ] as const)('%s tem tamanho %i e altura de linha maior que o tamanho', (k, size) => {
-    expect(type[k].fontSize).toBe(size);
-    expect(type[k].lineHeight).toBeGreaterThan(size);
-  });
+  ] as const)(
+    '%s tem tamanho %i e altura de linha maior que o tamanho',
+    (k, size) => {
+      expect(type[k].fontSize).toBe(size);
+      expect(type[k].lineHeight).toBeGreaterThan(size);
+    },
+  );
 
   it('títulos em Archivo, destaque em Inter semibold e corpo em Inter regular', () => {
     expect(type.largeTitle.fontFamily).toBe(fonts.display);
@@ -121,7 +133,9 @@ describe('escala de texto', () => {
 
 describe('espaços, raios e sombra', () => {
   it('usa só 4, 8, 12, 16, 24 e 32', () => {
-    expect(Object.values(space).sort((a, b) => a - b)).toEqual([4, 8, 12, 16, 24, 32]);
+    expect(Object.values(space).sort((a, b) => a - b)).toEqual([
+      4, 8, 12, 16, 24, 32,
+    ]);
   });
 
   it('alvo de toque tem ao menos 44', () => {
@@ -140,7 +154,15 @@ describe('espaços, raios e sombra', () => {
 });
 
 describe('cores', () => {
-  const textColors = ['ink', 'muted', 'blue', 'danger', 'sucesso', 'alerta', 'erro'] as const;
+  const textColors = [
+    'ink',
+    'muted',
+    'blue',
+    'danger',
+    'sucesso',
+    'alerta',
+    'erro',
+  ] as const;
 
   describe.each(['light', 'dark'] as const)('tema %s', (mode) => {
     const t = themes[mode];

@@ -249,7 +249,7 @@ describe('tela Plano', () => {
 
     expect(await screen.findByText('Costas e postura')).toBeOnTheScreen();
     expect(
-      screen.getByRole('button', { name: 'Sex', selected: true }),
+      screen.getByRole('button', { name: /^Sex,/, selected: true }),
     ).toBeOnTheScreen();
     expect(screen.getByText('Serrote')).toBeOnTheScreen();
     expect(screen.getByText('2 × 10 a 12')).toBeOnTheScreen();
@@ -261,7 +261,7 @@ describe('tela Plano', () => {
     await renderScreen(<Plano />);
     await screen.findByText('Costas e postura');
 
-    await user.press(screen.getByRole('button', { name: 'Seg' }));
+    await user.press(screen.getByRole('button', { name: /^Seg,/ }));
 
     expect(screen.getByText('Peito e ombros')).toBeOnTheScreen();
     expect(screen.getByText('Supino com halteres')).toBeOnTheScreen();
@@ -274,7 +274,7 @@ describe('tela Plano', () => {
     await renderScreen(<Plano />);
     await screen.findByText('Costas e postura');
 
-    await user.press(screen.getByRole('button', { name: 'Dom' }));
+    await user.press(screen.getByRole('button', { name: /^Dom,/ }));
 
     expect(screen.getByText('Dia de descanso')).toBeOnTheScreen();
   });
