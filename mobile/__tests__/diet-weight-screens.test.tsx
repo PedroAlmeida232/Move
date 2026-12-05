@@ -49,7 +49,7 @@ describe('tela Dieta', () => {
     mockGetMeals.mockResolvedValue(dia());
     await renderScreen(<Dieta />);
 
-    expect(await screen.findByText('Faltam 1500 kcal')).toBeOnTheScreen();
+    expect(await screen.findByText('Faltam 1.500 kcal')).toBeOnTheScreen();
     expect(mockGetMeals).toHaveBeenCalledWith(HOJE);
     expect(screen.getByText('35 / 140 g')).toBeOnTheScreen();
     expect(
@@ -79,7 +79,7 @@ describe('tela Dieta', () => {
 
     responder(dia([]));
     expect(await screen.findByText('Nenhuma refeição ainda')).toBeOnTheScreen();
-    expect(screen.getByText('Faltam 2000 kcal')).toBeOnTheScreen();
+    expect(screen.getByText('Faltam 2.000 kcal')).toBeOnTheScreen();
   });
 
   it('erro ao carregar mostra mensagem e permite tentar de novo', async () => {
@@ -156,7 +156,7 @@ describe('tela Dieta', () => {
     ).toBeOnTheScreen();
     expect(screen.getByText('Use um número positivo.')).toBeOnTheScreen();
     expect(mockPostMeal).not.toHaveBeenCalled();
-    expect(screen.getByText('Faltam 1500 kcal')).toBeOnTheScreen();
+    expect(screen.getByText('Faltam 1.500 kcal')).toBeOnTheScreen();
   });
 
   it('erro ao salvar mostra mensagem e mantém o que foi digitado', async () => {
@@ -174,7 +174,7 @@ describe('tela Dieta', () => {
       ),
     ).toBeOnTheScreen();
     expect(screen.getByLabelText('Nome')).toHaveDisplayValue('Jantar');
-    expect(screen.getByText('Faltam 1500 kcal')).toBeOnTheScreen();
+    expect(screen.getByText('Faltam 1.500 kcal')).toBeOnTheScreen();
   });
 });
 

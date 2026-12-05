@@ -1,4 +1,4 @@
-import { screen, userEvent, within } from '@testing-library/react-native';
+import { screen, userEvent } from '@testing-library/react-native';
 
 import Dieta from '../app/(tabs)/dieta';
 import { getMeals, postMeal } from '../src/features/meal/api';
@@ -33,15 +33,38 @@ beforeEach(() => {
 afterEach(() => jest.useRealTimers());
 
 describe('Dieta: resumo do dia', () => {
-  it('o anel de calorias mostra o consumido, a meta e quanto falta', async () => {
+  it('as calorias do dia aparecem em número grande, com a meta e quanto falta', async () => {
     mockGetMeals.mockResolvedValue(dia());
     await renderScreen(<Dieta />);
 
-    const anel = await screen.findByRole('progressbar', { name: 'Calorias' });
-    expect(anel).toHaveAccessibilityValue({ now: 25 });
-    expect(within(anel).getByText('500')).toBeOnTheScreen();
-    expect(within(anel).getByText('de 2000 kcal')).toBeOnTheScreen();
-    expect(screen.getByText('Faltam 1500 kcal')).toBeOnTheScreen();
+    expect(
+      await screen.findByRole('progressbar', { name: 'Calorias' }),
+    ).toHaveAccessibilityValue({ now: 25 });
+    expect(screen.getByText('500')).toBeOnTheScreen();
+    expect(screen.getByText('de 2.000 kcal')).toBeOnTheScreen();
+    expect(screen.getByText('Faltam 1.500 kcal')).toBeOnTheScreen();
+  });
+
+  it('a barra das calorias é dividida pelo que veio de cada macro', async () => {
+    // Almoço: 35 g de proteína (140 kcal), 50 g de carbo (200), 15 g de gordura (135).
+    mockGetMeals.mockResolvedValue(dia());
+    await renderScreen(<Dieta />);
+
+    expect(
+      await screen.findByLabelText(
+        'Calorias por macro: proteína 7%, carboidratos 10% e gorduras 7% da meta',
+      ),
+    ).toBeOnTheScreen();
+  });
+
+  it('cada macro mostra o consumido e a meta', async () => {
+    mockGetMeals.mockResolvedValue(dia());
+    await renderScreen(<Dieta />);
+
+    await screen.findByText('Almoço');
+    expect(screen.getByText('35 / 140 g')).toBeOnTheScreen();
+    expect(screen.getByText('50 / 200 g')).toBeOnTheScreen();
+    expect(screen.getByText('15 / 60 g')).toBeOnTheScreen();
   });
 
   it('acima da meta, avisa quanto passou', async () => {

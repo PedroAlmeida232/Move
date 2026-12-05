@@ -39,7 +39,7 @@ afterEach(() => jest.useRealTimers());
 async function abrirFolha() {
   const user = userEvent.setup();
   await renderScreen(<Dieta />);
-  await screen.findByText('Faltam 2000 kcal');
+  await screen.findByText('Faltam 2.000 kcal');
   await user.press(screen.getByRole('button', { name: 'Adicionar refeição' }));
   return user;
 }
@@ -82,7 +82,7 @@ describe('repetir refeição', () => {
       carbs: 40,
       fat: 10,
     });
-    expect(await screen.findByText('Faltam 1300 kcal')).toBeOnTheScreen();
+    expect(await screen.findByText('Faltam 1.300 kcal')).toBeOnTheScreen();
     expect(screen.queryByLabelText('Nome')).not.toBeOnTheScreen();
   });
 
@@ -126,7 +126,7 @@ describe('repetir refeição', () => {
     await user.type(screen.getByLabelText('Nome'), 'Jantar');
     await user.type(screen.getByLabelText('Calorias (kcal)'), '500');
     await user.press(screen.getByRole('button', { name: 'Salvar refeição' }));
-    await screen.findByText('Faltam 1500 kcal');
+    await screen.findByText('Faltam 1.500 kcal');
 
     await user.press(screen.getByRole('button', { name: 'Adicionar refeição' }));
     expect(screen.getByRole('button', { name: 'Jantar, 500 kcal' })).toBeOnTheScreen();
