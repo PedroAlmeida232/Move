@@ -21,9 +21,21 @@ import {
   TRAINING_HOUR,
   type ReminderKind,
 } from '../src/domain/reminders';
+import {
+  applyAppearance,
+  loadAppearance,
+  type AppearanceChoice,
+} from '../src/lib/appearance';
 import { useAuth } from '../src/lib/auth';
 import { POLICY_URL } from '../src/lib/links';
-import { radius, space, touchTarget, type, useTheme } from '../src/lib/theme';
+import {
+  fonts,
+  radius,
+  space,
+  touchTarget,
+  type,
+  useTheme,
+} from '../src/lib/theme';
 import { todayKey } from '../src/lib/time';
 import { ErrorText } from '../src/lib/ui';
 import { Button } from '../src/lib/ui/Button';
@@ -55,12 +67,27 @@ function Section({
   );
 }
 
+const APPEARANCE: [AppearanceChoice, string][] = [
+  ['auto', 'Automático'],
+  ['escuro', 'Escuro'],
+  ['claro', 'Claro'],
+];
+
 export default function Ajustes() {
   const theme = useTheme();
   const { signOut, user } = useAuth();
   const [exclusao, setExclusao] = useState<Exclusao>('fechada');
   const excluindo = exclusao === 'excluindo';
   const [exportacao, setExportacao] = useState<Exportacao>('parada');
+  const [aparencia, setAparencia] = useState<AppearanceChoice>('auto');
+
+  useEffect(() => {
+    let ativo = true;
+    loadAppearance().then((c) => ativo && setAparencia(c));
+    return () => {
+      ativo = false;
+    };
+  }, []);
   const [lembretes, setLembretes] = useState<Record<ReminderKind, boolean>>({
     treino: false,
     peso: false,
@@ -200,12 +227,36 @@ export default function Ajustes() {
       </Section>
 
       <Section title="Aparência">
-        <ListRow
-          icon="contrast-outline"
-          title="Aparência"
-          subtitle="Automática"
-          value="segue o iPhone"
-        />
+        <View
+          accessibilityRole="radiogroup"
+          style={[styles.segments, { backgroundColor: theme.deep }]}
+        >
+          {APPEARANCE.map(([key, label]) => {
+            const on = key === aparencia;
+            return (
+              <Pressable
+                key={key}
+                accessibilityRole="button"
+                accessibilityLabel={label}
+                accessibilityState={{ selected: on }}
+                onPress={() => {
+                  setAparencia(key);
+                  applyAppearance(key);
+                }}
+                style={[styles.segment, on && { backgroundColor: theme.card }]}
+              >
+                <Text
+                  style={[
+                    styles.segmentText,
+                    { color: on ? theme.ink : theme.muted },
+                  ]}
+                >
+                  {label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
       </Section>
 
       <Section title="Privacidade">
@@ -282,6 +333,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
   },
   confirm: { gap: space.md },
+  segments: {
+    flexDirection: 'row',
+    gap: space.xs,
+    padding: space.xs,
+    borderRadius: radius.md,
+  },
+  segment: {
+    flex: 1,
+    minHeight: touchTarget,
+    borderRadius: radius.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  segmentText: { ...type.callout, fontFamily: fonts.textSemibold },
   hours: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   hour: {
     minWidth: touchTarget,

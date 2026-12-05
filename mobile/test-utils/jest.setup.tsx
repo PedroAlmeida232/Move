@@ -42,3 +42,11 @@ jest.mock('expo-blur', () => {
   const { View } = jest.requireActual('react-native');
   return { BlurView: View };
 });
+
+// Arquivo da aparência: por padrão, nada salvo. Os testes que precisam trocam o mock.
+jest.mock('expo-file-system', () => ({
+  Paths: { document: 'doc', cache: 'cache' },
+  File: function File() {
+    return { exists: false, text: async () => '', create() {}, write() {} };
+  },
+}));
