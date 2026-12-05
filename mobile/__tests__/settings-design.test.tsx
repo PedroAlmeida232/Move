@@ -60,9 +60,7 @@ describe('ajustes em lista agrupada', () => {
     await renderScreen(<Ajustes />);
 
     expect(screen.getByLabelText('E-mail, pedro@exemplo.com')).toBeOnTheScreen();
-    expect(
-      screen.getByLabelText('Aparência, Automática, segue o iPhone'),
-    ).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Automático' })).toBeOnTheScreen();
   });
 
   it('a política de privacidade abre o link público', async () => {
