@@ -194,7 +194,7 @@ describe('tela Peso', () => {
       }),
     ).toBeOnTheScreen();
     expect(mockGetWeights).toHaveBeenCalledWith('2026-08-23', HOJE);
-    expect(screen.getByText('81,2 kg')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Peso atual: 81,2 kg')).toBeOnTheScreen();
   });
 
   it('mostra carregando e o estado vazio', async () => {
@@ -227,7 +227,7 @@ describe('tela Peso', () => {
     ).toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Tentar de novo' }));
 
-    expect(await screen.findByText('81,2 kg')).toBeOnTheScreen();
+    expect(await screen.findByLabelText('Peso atual: 81,2 kg')).toBeOnTheScreen();
   });
 
   async function registrar(user: User, texto: string) {
@@ -245,7 +245,7 @@ describe('tela Peso', () => {
     }));
     const user = userEvent.setup();
     await renderScreen(<Peso />);
-    await screen.findByText('81,2 kg');
+    await screen.findByLabelText('Peso atual: 81,2 kg');
 
     await registrar(user, '80,4');
 
@@ -255,7 +255,7 @@ describe('tela Peso', () => {
         name: 'Gráfico de peso: 3 registros, de 82 kg em 01/11 a 80,4 kg em 20/11',
       }),
     ).toBeOnTheScreen();
-    expect(screen.getByText('80,4 kg')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Peso atual: 80,4 kg')).toBeOnTheScreen();
   });
 
   it('o segundo registro do mesmo dia substitui o primeiro', async () => {
@@ -270,7 +270,7 @@ describe('tela Peso', () => {
     }));
     const user = userEvent.setup();
     await renderScreen(<Peso />);
-    await screen.findByText('80,9 kg');
+    await screen.findByLabelText('Peso atual: 80,9 kg');
 
     await registrar(user, '80,5');
 
@@ -305,7 +305,7 @@ describe('tela Peso', () => {
     mockGetWeights.mockResolvedValue(registros);
     const user = userEvent.setup();
     await renderScreen(<Peso />);
-    await screen.findByText('81,2 kg');
+    await screen.findByLabelText('Peso atual: 81,2 kg');
 
     await registrar(user, '15');
 
@@ -320,7 +320,7 @@ describe('tela Peso', () => {
     mockPutWeight.mockRejectedValue(new Error('rede'));
     const user = userEvent.setup();
     await renderScreen(<Peso />);
-    await screen.findByText('81,2 kg');
+    await screen.findByLabelText('Peso atual: 81,2 kg');
 
     await registrar(user, '80');
 
