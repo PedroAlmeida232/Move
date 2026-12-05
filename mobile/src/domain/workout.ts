@@ -110,3 +110,15 @@ export function formatClock(seconds: number): string {
   const s = seconds % 60;
   return `${m}:${String(s).padStart(2, '0')}`;
 }
+
+export type WeekDate = { weekday: number; date: number };
+
+/** Dia do mês de cada dia da semana de `day`, de segunda a domingo. */
+export function weekDates(day: string): WeekDate[] {
+  const [y, m, d] = day.split('-').map(Number);
+  const monday = d - ((weekdayOf(day) + 6) % 7);
+  return Array.from({ length: 7 }, (_, i) => {
+    const date = new Date(Date.UTC(y, m - 1, monday + i));
+    return { weekday: date.getUTCDay(), date: date.getUTCDate() };
+  });
+}
