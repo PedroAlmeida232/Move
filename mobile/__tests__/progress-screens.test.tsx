@@ -169,7 +169,7 @@ describe('tela Progresso', () => {
     historico({ sessions });
     await renderRouter(rotas, { initialUrl: '/' });
 
-    expect(await screen.findByText('Nível 5 · Elite')).toBeOnTheScreen();
+    expect(await screen.findByRole('header', { name: 'Elite' })).toBeOnTheScreen();
     expect(screen.getByText('Nível máximo')).toBeOnTheScreen();
   });
 
