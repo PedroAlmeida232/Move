@@ -105,4 +105,48 @@ describe('descanso entre séries', () => {
 
     expect(screen.queryByRole('timer')).not.toBeOnTheScreen();
   });
+
+  it('+15 s estica o descanso e a barra mostra quanto falta', async () => {
+    jest.useFakeTimers();
+    await render(<TodayWorkout day={dia} />);
+    const user = await marcar('Concluir série 1 de Remada');
+    await act(async () => {
+      jest.advanceTimersByTime(45_000);
+    });
+    expect(
+      screen.getByRole('progressbar', { name: 'Descanso restante' }),
+    ).toHaveAccessibilityValue({ now: 50 });
+
+    await user.press(screen.getByRole('button', { name: 'Mais 15 segundos' }));
+
+    expect(
+      screen.getByRole('timer', { name: 'Descanso: 1:00' }),
+    ).toBeOnTheScreen();
+    expect(screen.getByText('1:00')).toBeOnTheScreen();
+  });
+});
+
+describe('série da vez', () => {
+  it('a primeira série não feita fica em destaque e anda ao marcar', async () => {
+    const user = userEvent.setup();
+    await render(<TodayWorkout day={dia} />);
+
+    expect(screen.getByTestId('serie-e1-0')).toHaveAccessibilityState({
+      selected: true,
+    });
+    expect(screen.getByTestId('serie-e1-1')).toHaveAccessibilityState({
+      selected: false,
+    });
+
+    await user.press(
+      screen.getByRole('checkbox', { name: 'Concluir série 1 de Remada' }),
+    );
+
+    expect(screen.getByTestId('serie-e1-0')).toHaveAccessibilityState({
+      selected: false,
+    });
+    expect(screen.getByTestId('serie-e1-1')).toHaveAccessibilityState({
+      selected: true,
+    });
+  });
 });
