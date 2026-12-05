@@ -47,6 +47,7 @@ export function Logo({ size = 32, color }: { size?: number; color?: string }) {
       accessible
       accessibilityRole="image"
       accessibilityLabel="Move"
+      testID="logo-move"
       style={styles.row}
     >
       <LogoMark size={size} color={ink} label={null} />
