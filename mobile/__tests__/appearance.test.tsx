@@ -1,9 +1,6 @@
-import { screen, userEvent } from '@testing-library/react-native';
+import { render, screen, userEvent } from '@testing-library/react-native';
 import { File } from 'expo-file-system';
-import { Appearance } from 'react-native';
-
-import { render } from '@testing-library/react-native';
-import { Text } from 'react-native';
+import { Appearance, Text } from 'react-native';
 
 import Ajustes from '../app/ajustes';
 import { FontGate } from '../src/lib/fonts';
@@ -85,7 +82,7 @@ describe('aparência', () => {
 
   it('ao abrir o app, a escolha salva vale antes da primeira tela', async () => {
     salvo = 'escuro';
-    render(
+    await render(
       <FontGate>
         <Text>app</Text>
       </FontGate>,
