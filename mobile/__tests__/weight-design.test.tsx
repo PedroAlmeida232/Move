@@ -2,7 +2,7 @@ import { screen, userEvent } from '@testing-library/react-native';
 
 import Peso from '../app/(tabs)/peso';
 import { getWeights, putWeight } from '../src/features/weight/api';
-import { themes } from '../src/lib/theme';
+import { fonts, themes } from '../src/lib/theme';
 import { fakeToday } from '../test-utils/fakeToday';
 import { renderScreen } from '../test-utils/renderScreen';
 
@@ -57,6 +57,16 @@ describe('Peso: resumo', () => {
     expect(
       screen.getAllByRole('progressbar', { name: 'Carregando' }).length,
     ).toBeGreaterThan(0);
+  });
+});
+
+describe('Peso: número grande', () => {
+  it('o peso atual aparece em número grande, de relance', async () => {
+    mockGetWeights.mockResolvedValue([registro('2026-11-10', 81.2)]);
+    await renderScreen(<Peso />);
+
+    await screen.findByLabelText('Peso atual: 81,2 kg');
+    expect(screen.getByText('81,2')).toHaveStyle({ fontFamily: fonts.number });
   });
 });
 
