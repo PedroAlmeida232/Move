@@ -35,6 +35,16 @@ describe('login', () => {
     expect(screen.getByRole('image', { name: 'Move' })).toBeOnTheScreen();
   });
 
+  it('a logo das telas de entrada é a nova, com o M de pulso e o nome', async () => {
+    await render(
+      <AuthScreen title="Entrar">
+        <Text>formulário</Text>
+      </AuthScreen>,
+    );
+
+    expect(screen.getByTestId('logo-move')).toBeOnTheScreen();
+  });
+
   it('Apple e Google têm o logo de cada um no botão', async () => {
     await render(<SocialButtons />);
 
