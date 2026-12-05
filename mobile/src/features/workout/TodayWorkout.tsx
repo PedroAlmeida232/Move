@@ -10,7 +10,14 @@ import {
   type LastLoad,
 } from '../../domain/workout';
 import { formatNumber } from '../../domain/format';
-import { radius, space, touchTarget, type, useTheme } from '../../lib/theme';
+import {
+  numberType,
+  radius,
+  space,
+  touchTarget,
+  type,
+  useTheme,
+} from '../../lib/theme';
 import { ErrorText } from '../../lib/ui';
 import { Button } from '../../lib/ui/Button';
 import { Card } from '../../lib/ui/Card';
@@ -42,6 +49,10 @@ export function TodayWorkout({
   const [rest, setRest] = useState(0);
   const endRest = useCallback(() => setRest(0), []);
   const progress = workoutProgress(exercises);
+  // A série da vez: a primeira ainda não feita, na ordem do treino.
+  const currentEi = exercises.findIndex((e) => e.sets.some((s) => !s.done));
+  const isCurrent = (ei: number, i: number) =>
+    ei === currentEi && exercises[ei].sets.findIndex((s) => !s.done) === i;
 
   function update(
     exerciseId: string,
@@ -103,52 +114,68 @@ export function TodayWorkout({
               </Text>
             ) : null}
           </View>
-          {exercises[ei].sets.map((set, i) => (
-            <View key={i} style={styles.setRow}>
-              <Text style={[styles.setNumber, { color: theme.muted }]}>
-                {i + 1}
-              </Text>
-              <TextInput
-                accessibilityLabel={`Carga da série ${i + 1} de ${exercise.name}`}
-                placeholder={
-                  lastLoads[exercise.id]
-                    ? formatNumber(lastLoads[exercise.id].kg)
-                    : 'kg'
-                }
-                placeholderTextColor={theme.muted}
-                keyboardType="decimal-pad"
-                value={set.kg}
-                editable={save !== 'saved'}
-                onChangeText={(kg) => update(exercise.id, i, { kg })}
+          {exercises[ei].sets.map((set, i) => {
+            const current = save !== 'saved' && isCurrent(ei, i);
+            return (
+              <View
+                key={i}
+                testID={`serie-${exercise.id}-${i}`}
+                accessibilityState={{ selected: current }}
                 style={[
-                  styles.input,
-                  { backgroundColor: theme.fill, color: theme.ink },
+                  styles.setRow,
+                  current && { backgroundColor: theme.tint },
                 ]}
-              />
-              <TextInput
-                accessibilityLabel={`Repetições da série ${i + 1} de ${exercise.name}`}
-                placeholder={exercise.reps}
-                placeholderTextColor={theme.muted}
-                keyboardType="number-pad"
-                value={set.reps}
-                editable={save !== 'saved'}
-                onChangeText={(reps) => update(exercise.id, i, { reps })}
-                style={[
-                  styles.input,
-                  { backgroundColor: theme.fill, color: theme.ink },
-                ]}
-              />
-              <SetCheck
-                label={`Concluir série ${i + 1} de ${exercise.name}`}
-                checked={set.done}
-                disabled={save === 'saved'}
-                onToggle={() => {
-                  update(exercise.id, i, { done: !set.done });
-                  if (!set.done) setRest((n) => n + 1);
-                }}
-              />
-            </View>
-          ))}
+              >
+                <Text
+                  style={[
+                    styles.setNumber,
+                    { color: current ? theme.blue : theme.muted },
+                  ]}
+                >
+                  {i + 1}
+                </Text>
+                <TextInput
+                  accessibilityLabel={`Carga da série ${i + 1} de ${exercise.name}`}
+                  placeholder={
+                    lastLoads[exercise.id]
+                      ? formatNumber(lastLoads[exercise.id].kg)
+                      : 'kg'
+                  }
+                  placeholderTextColor={theme.muted}
+                  keyboardType="decimal-pad"
+                  value={set.kg}
+                  editable={save !== 'saved'}
+                  onChangeText={(kg) => update(exercise.id, i, { kg })}
+                  style={[
+                    styles.input,
+                    { backgroundColor: theme.fill, color: theme.ink },
+                  ]}
+                />
+                <TextInput
+                  accessibilityLabel={`Repetições da série ${i + 1} de ${exercise.name}`}
+                  placeholder={exercise.reps}
+                  placeholderTextColor={theme.muted}
+                  keyboardType="number-pad"
+                  value={set.reps}
+                  editable={save !== 'saved'}
+                  onChangeText={(reps) => update(exercise.id, i, { reps })}
+                  style={[
+                    styles.input,
+                    { backgroundColor: theme.fill, color: theme.ink },
+                  ]}
+                />
+                <SetCheck
+                  label={`Concluir série ${i + 1} de ${exercise.name}`}
+                  checked={set.done}
+                  disabled={save === 'saved'}
+                  onToggle={() => {
+                    update(exercise.id, i, { done: !set.done });
+                    if (!set.done) setRest((n) => n + 1);
+                  }}
+                />
+              </View>
+            );
+          })}
         </Card>
       ))}
 
@@ -183,18 +210,24 @@ const styles = StyleSheet.create({
   progress: { gap: space.xs },
   caption: { ...type.caption },
   exercise: { ...type.headline },
-  setRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  setRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    padding: space.xs,
+    borderRadius: radius.md,
+  },
   setNumber: {
-    width: space.lg,
+    width: space.xl,
     textAlign: 'center',
-    ...type.callout,
+    ...numberType.m,
   },
   input: {
     flex: 1,
     minHeight: touchTarget,
     borderRadius: radius.md,
     paddingHorizontal: space.md,
-    ...type.body,
+    ...type.headline,
   },
   done: { ...type.title, textAlign: 'center' },
 });
