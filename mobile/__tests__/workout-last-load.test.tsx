@@ -131,22 +131,14 @@ describe('série da vez', () => {
     const user = userEvent.setup();
     await render(<TodayWorkout day={dia} />);
 
-    expect(screen.getByTestId('serie-e1-0')).toHaveAccessibilityState({
-      selected: true,
-    });
-    expect(screen.getByTestId('serie-e1-1')).toHaveAccessibilityState({
-      selected: false,
-    });
+    expect(screen.getByTestId('serie-e1-0')).toBeSelected();
+    expect(screen.getByTestId('serie-e1-1')).not.toBeSelected();
 
     await user.press(
       screen.getByRole('checkbox', { name: 'Concluir série 1 de Remada' }),
     );
 
-    expect(screen.getByTestId('serie-e1-0')).toHaveAccessibilityState({
-      selected: false,
-    });
-    expect(screen.getByTestId('serie-e1-1')).toHaveAccessibilityState({
-      selected: true,
-    });
+    expect(screen.getByTestId('serie-e1-0')).not.toBeSelected();
+    expect(screen.getByTestId('serie-e1-1')).toBeSelected();
   });
 });
