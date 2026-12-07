@@ -8,6 +8,7 @@ import { act, renderRouter, screen } from 'expo-router/testing-library';
 
 import AuthLayout from '../app/(auth)/_layout';
 import Entrar from '../app/(auth)/entrar';
+import EntrarComEmail from '../app/(auth)/entrar-com-email';
 import NotFound from '../app/+not-found';
 import RootLayout from '../app/_layout';
 import Ajustes from '../app/ajustes';
@@ -61,6 +62,7 @@ const rotas = {
   '(tabs)/progresso': Progresso,
   '(auth)/_layout': AuthLayout,
   '(auth)/entrar': Entrar,
+  '(auth)/entrar-com-email': EntrarComEmail,
 };
 
 const mockDelete = deleteAccount as jest.Mock;

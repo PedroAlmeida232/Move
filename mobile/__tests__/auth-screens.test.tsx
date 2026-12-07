@@ -15,6 +15,7 @@ import { userEvent } from '@testing-library/react-native';
 import AuthLayout from '../app/(auth)/_layout';
 import CriarConta from '../app/(auth)/criar-conta';
 import Entrar from '../app/(auth)/entrar';
+import EntrarComEmail from '../app/(auth)/entrar-com-email';
 import RecuperarSenha from '../app/(auth)/recuperar-senha';
 import NotFound from '../app/+not-found';
 import RootLayout from '../app/_layout';
@@ -77,6 +78,7 @@ const rotas = {
   '(tabs)/progresso': Progresso,
   '(auth)/_layout': AuthLayout,
   '(auth)/entrar': Entrar,
+  '(auth)/entrar-com-email': EntrarComEmail,
   '(auth)/criar-conta': CriarConta,
   '(auth)/recuperar-senha': RecuperarSenha,
 };
@@ -140,7 +142,7 @@ describe('guarda de rotas', () => {
 describe('entrar', () => {
   it('e-mail inválido mostra erro e não chama o Firebase', async () => {
     const user = userEvent.setup();
-    await abrir('/entrar');
+    await abrir('/entrar-com-email');
 
     await digitar(user, 'E-mail', 'pedro');
     await digitar(user, 'Senha', 'segredo1');
@@ -152,7 +154,7 @@ describe('entrar', () => {
 
   it('senha com menos de 6 caracteres mostra erro', async () => {
     const user = userEvent.setup();
-    await abrir('/entrar');
+    await abrir('/entrar-com-email');
 
     await digitar(user, 'E-mail', 'pedro@move.app');
     await digitar(user, 'Senha', '12345');
@@ -169,7 +171,7 @@ describe('entrar', () => {
       code: 'auth/invalid-credential',
     });
     const user = userEvent.setup();
-    await abrir('/entrar');
+    await abrir('/entrar-com-email');
 
     await digitar(user, 'E-mail', 'pedro@move.app');
     await digitar(user, 'Senha', 'segredo1');
@@ -185,7 +187,7 @@ describe('entrar', () => {
       emitir({ uid: 'u1' });
     });
     const user = userEvent.setup();
-    const app = await abrir('/entrar');
+    const app = await abrir('/entrar-com-email');
 
     await digitar(user, 'E-mail', '  pedro@move.app ');
     await digitar(user, 'Senha', 'segredo1');
@@ -204,7 +206,7 @@ describe('entrar', () => {
 
   it('leva para criar conta e para recuperar senha', async () => {
     const user = userEvent.setup();
-    const app = await abrir('/entrar');
+    const app = await abrir('/entrar-com-email');
 
     await user.press(screen.getByRole('link', { name: 'Esqueci minha senha' }));
     expect(app.getPathname()).toBe('/recuperar-senha');
@@ -362,7 +364,7 @@ describe('acessibilidade: foco no campo com erro', () => {
     );
   }
 
-  it.each([['/entrar'], ['/criar-conta']])(
+  it.each([['/entrar-com-email'], ['/criar-conta']])(
     'em %s, vai para o e-mail e depois para a senha inválidos',
     async (rota) => {
       const foco = jest.spyOn(TextInput.prototype, 'focus');
@@ -397,11 +399,60 @@ describe('acessibilidade: foco no campo com erro', () => {
 
   it('os erros são anunciados como alerta', async () => {
     const user = userEvent.setup();
-    await abrir('/entrar');
+    await abrir('/entrar-com-email');
 
     await user.press(screen.getByRole('button', { name: 'Entrar' }));
 
     expect(screen.getAllByRole('alert').length).toBeGreaterThan(0);
+  });
+});
+
+describe('tela de boas-vindas (Entrar)', () => {
+  it('mostra o título do design, Apple e Google, e leva ao login por e-mail', async () => {
+    const user = userEvent.setup();
+    const app = await abrir('/entrar');
+
+    expect(
+      screen.getByRole('header', { name: 'No mesmo ritmo.' }),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByText(
+        'Treino, dieta e progresso num lugar só. Abra, veja o que fazer hoje e vá.',
+      ),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByRole('button', { name: 'Continuar com Apple' }),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByRole('button', { name: 'Continuar com Google' }),
+    ).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Senha')).not.toBeOnTheScreen();
+
+    await user.press(screen.getByRole('button', { name: 'Entrar com e-mail' }));
+
+    expect(app.getPathname()).toBe('/entrar-com-email');
+    expect(screen.getByLabelText('Senha')).toBeOnTheScreen();
+  });
+
+  it('o login por e-mail não repete os botões de Apple e Google', async () => {
+    await abrir('/entrar-com-email');
+
+    expect(screen.getByRole('header', { name: 'Entrar' })).toBeOnTheScreen();
+    expect(
+      screen.queryByRole('button', { name: 'Continuar com Google' }),
+    ).not.toBeOnTheScreen();
+  });
+
+  it('criar conta e recuperar senha voltam para o login por e-mail', async () => {
+    const user = userEvent.setup();
+    const app = await abrir('/criar-conta');
+
+    await user.press(screen.getByRole('link', { name: 'Já tenho conta' }));
+    expect(app.getPathname()).toBe('/entrar-com-email');
+
+    await user.press(screen.getByRole('link', { name: 'Esqueci minha senha' }));
+    await user.press(screen.getByRole('link', { name: 'Voltar para entrar' }));
+    expect(app.getPathname()).toBe('/entrar-com-email');
   });
 });
 
