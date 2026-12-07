@@ -18,6 +18,10 @@ function Navigator() {
         <Stack.Protected guard={!!user}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen
+            name="treino"
+            options={{ presentation: 'fullScreenModal', gestureEnabled: false }}
+          />
+          <Stack.Screen
             name="ajustes"
             options={{
               headerShown: true,

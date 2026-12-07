@@ -1,17 +1,14 @@
-import * as Haptics from 'expo-haptics';
-import { useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useRef, useState } from 'react';
 
 import { formatInt, formatNumber } from '../../src/domain/format';
 import { dayLabel, dayMissions, greeting } from '../../src/domain/today';
 import { rangeStart, sortByDate, weightChange } from '../../src/domain/weight';
 import type { LevelInfo } from '../../src/domain/level';
-import { lastLoads, weekdayOf } from '../../src/domain/workout';
-import { LevelUp } from '../../src/features/progress/LevelUp';
+import { weekdayOf } from '../../src/domain/workout';
 import {
   progressOf,
   useProgress,
-  withSession,
   type ProgressData,
 } from '../../src/features/progress/useProgress';
 import {
@@ -20,8 +17,7 @@ import {
 } from '../../src/features/today/TodayBento';
 import { TodayHero } from '../../src/features/today/TodayHero';
 import { WorkoutCard } from '../../src/features/today/WorkoutCard';
-import type { Plan, WorkoutInput } from '../../src/features/workout/api';
-import { TodayWorkout } from '../../src/features/workout/TodayWorkout';
+import type { Plan } from '../../src/features/workout/api';
 import { usePlan } from '../../src/features/workout/usePlan';
 import { useDisplayName } from '../../src/lib/auth';
 import { deviceTimeZone, todayKey } from '../../src/lib/time';
@@ -118,24 +114,20 @@ export default function Hoje() {
   const name = useDisplayName();
   const [todayDate] = useState(todayKey);
   const [hour] = useState(() => new Date().getHours());
-  const [startedHere, setStarted] = useState(false);
-  // "Começar treino" no Plano abre o Hoje com ?iniciar=1.
-  const { iniciar } = useLocalSearchParams<{ iniciar?: string }>();
-  const started = startedHere || iniciar === '1';
-  const [newLevel, setNewLevel] = useState<string | null>(null);
+  const router = useRouter();
+  const { refresh } = progress;
 
-  // Compara o nível antes e depois do treino salvo. Sem histórico carregado, não celebra.
-  function onFinished(workout: WorkoutInput) {
-    if (progress.state.status !== 'ready') return;
-    const data = progress.state.data;
-    const before = progressOf(data, todayDate).level;
-    const after = progressOf(withSession(data, workout), todayDate).level;
-    progress.update((current) => withSession(current, workout));
-    if (after.index > before.index) {
-      setNewLevel(after.name);
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    }
-  }
+  // Ao voltar do treino em andamento, busca de novo para o card e as missões.
+  const firstFocus = useRef(true);
+  useFocusEffect(
+    useCallback(() => {
+      if (firstFocus.current) {
+        firstFocus.current = false;
+        return;
+      }
+      refresh();
+    }, [refresh]),
+  );
 
   // Missões e resumo: se o histórico falhar, somem sem atrapalhar o treino.
   let hero = null;
@@ -189,25 +181,11 @@ export default function Hoje() {
         progress.state.status === 'ready' &&
         missionsOf(progress.state.data, plan.state.data, todayDate)[0].done;
       workout = (
-        <>
-          <WorkoutCard
-            day={day}
-            doneToday={doneToday}
-            onStart={started ? undefined : () => setStarted(true)}
-          />
-          {started ? (
-            <TodayWorkout
-              key={day.weekday}
-              day={day}
-              onFinished={onFinished}
-              lastLoads={
-                progress.state.status === 'ready'
-                  ? lastLoads(progress.state.data.sessions)
-                  : undefined
-              }
-            />
-          ) : null}
-        </>
+        <WorkoutCard
+          day={day}
+          doneToday={doneToday}
+          onStart={() => router.push('/treino')}
+        />
       );
     }
   }
@@ -223,7 +201,6 @@ export default function Hoje() {
       {hero}
       {workout}
       {bento}
-      <LevelUp level={newLevel} onClose={() => setNewLevel(null)} />
     </Screen>
   );
 }

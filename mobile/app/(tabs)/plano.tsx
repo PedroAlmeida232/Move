@@ -149,9 +149,7 @@ export default function Plano() {
           {selected === today ? (
             <Button
               title="Começar treino"
-              onPress={() =>
-                router.push({ pathname: '/', params: { iniciar: '1' } })
-              }
+              onPress={() => router.push('/treino')}
             />
           ) : null}
         </View>
