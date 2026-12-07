@@ -6,6 +6,7 @@ import { getAchievements } from '../src/features/progress/api';
 import { getWeights } from '../src/features/weight/api';
 import { getPlan, getWorkouts } from '../src/features/workout/api';
 import { useDisplayName } from '../src/lib/auth';
+import { fonts } from '../src/lib/theme';
 import { fakeToday } from '../test-utils/fakeToday';
 import { renderScreen } from '../test-utils/renderScreen';
 
@@ -155,5 +156,14 @@ describe('Hoje no layout do design', () => {
       '/progresso',
       '/progresso',
     ]);
+  });
+
+  it('o nome do nível vem em itálico, como no design', async () => {
+    dados();
+    await renderScreen(<Hoje />);
+
+    expect(await screen.findByText('Iniciante')).toHaveStyle({
+      fontFamily: fonts.displayItalic,
+    });
   });
 });
