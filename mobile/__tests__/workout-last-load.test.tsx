@@ -1,4 +1,10 @@
-import { act, render, screen, userEvent } from '@testing-library/react-native';
+import {
+  act,
+  render,
+  screen,
+  userEvent,
+  within,
+} from '@testing-library/react-native';
 import * as Haptics from 'expo-haptics';
 
 import { TodayWorkout } from '../src/features/workout/TodayWorkout';
@@ -123,6 +129,42 @@ describe('descanso entre séries', () => {
       screen.getByRole('timer', { name: 'Descanso: 1:00' }),
     ).toBeOnTheScreen();
     expect(screen.getByText('1:00')).toBeOnTheScreen();
+  });
+
+  it('o botão mostra "+15 s" e o leitor de tela ouve "Mais 15 segundos"', async () => {
+    jest.useFakeTimers();
+    await render(<TodayWorkout day={dia} />);
+    await marcar('Concluir série 1 de Remada');
+
+    expect(
+      within(
+        screen.getByRole('button', { name: 'Mais 15 segundos' }),
+      ).getByText('+15 s'),
+    ).toBeOnTheScreen();
+  });
+
+  it('o descanso aparece no card do exercício que acabou de ser marcado', async () => {
+    jest.useFakeTimers();
+    await render(<TodayWorkout day={dia} />);
+    await marcar('Concluir série 1 de Prancha');
+
+    expect(
+      within(screen.getByTestId('exercicio-e2')).getByRole('timer'),
+    ).toBeOnTheScreen();
+    expect(
+      within(screen.getByTestId('exercicio-e1')).queryByRole('timer'),
+    ).not.toBeOnTheScreen();
+  });
+
+  it('os campos de carga e repetições encolhem para caber na linha', async () => {
+    await render(<TodayWorkout day={dia} />);
+
+    expect(screen.getByLabelText('Carga da série 1 de Remada')).toHaveStyle({
+      minWidth: 0,
+    });
+    expect(
+      screen.getByLabelText('Repetições da série 1 de Remada'),
+    ).toHaveStyle({ minWidth: 0 });
   });
 });
 
