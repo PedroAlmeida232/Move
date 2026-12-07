@@ -65,7 +65,12 @@ export function RestTimer({ onDone }: { onDone: () => void }) {
           />
         </View>
         <View style={styles.action}>
-          <Button title="Pular descanso" variant="inverse" onPress={onDone} />
+          <Button
+            title="Pular"
+            label="Pular descanso"
+            variant="inverse"
+            onPress={onDone}
+          />
         </View>
       </View>
     </View>
