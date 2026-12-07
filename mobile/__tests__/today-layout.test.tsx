@@ -9,7 +9,7 @@ import { useDisplayName } from '../src/lib/auth';
 import { fakeToday } from '../test-utils/fakeToday';
 import { renderScreen } from '../test-utils/renderScreen';
 
-const push = jest.fn();
+const mockPush = jest.fn();
 jest.mock('../src/lib/auth', () => ({ useDisplayName: jest.fn() }));
 jest.mock('../src/features/workout/api', () => ({
   getPlan: jest.fn(),
@@ -21,7 +21,7 @@ jest.mock('../src/features/weight/api', () => ({ getWeights: jest.fn() }));
 jest.mock('../src/features/progress/api', () => ({
   getAchievements: jest.fn(),
 }));
-jest.mock('expo-router', () => ({ useRouter: () => ({ push }) }));
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
 
 // Sexta-feira, 27/11/2026, 9h.
 const plano = {
@@ -149,7 +149,7 @@ describe('Hoje no layout do design', () => {
     await user.press(screen.getByRole('button', { name: /^Sequência/ }));
     await user.press(screen.getByRole('button', { name: /^Nível/ }));
 
-    expect(push.mock.calls.map((c) => c[0])).toEqual([
+    expect(mockPush.mock.calls.map((c) => c[0])).toEqual([
       '/peso',
       '/dieta',
       '/progresso',

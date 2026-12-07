@@ -177,7 +177,7 @@ describe('tela Hoje', () => {
     await renderScreen(<Hoje />);
 
     expect(await screen.findByText('Costas e postura')).toBeOnTheScreen();
-    expect(screen.getByText('3 exercícios')).toBeOnTheScreen();
+    expect(screen.getByText('3 exercícios · cerca de 20 min')).toBeOnTheScreen();
     expect(screen.queryByText('Serrote')).not.toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: 'Começar treino' }));
