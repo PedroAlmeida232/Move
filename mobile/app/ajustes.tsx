@@ -76,6 +76,7 @@ const APPEARANCE: [AppearanceChoice, string][] = [
 export default function Ajustes() {
   const theme = useTheme();
   const { signOut, user } = useAuth();
+  const nome = user?.displayName?.trim() || null;
   const [exclusao, setExclusao] = useState<Exclusao>('fechada');
   const excluindo = exclusao === 'excluindo';
   const [exportacao, setExportacao] = useState<Exportacao>('parada');
@@ -160,16 +161,31 @@ export default function Ajustes() {
       style={{ backgroundColor: theme.bg }}
       contentContainerStyle={styles.screen}
     >
-      <Section title="Conta">
-        {user?.email ? (
-          <ListRow
-            icon="person-circle-outline"
-            title="E-mail"
-            value={user.email}
-          />
-        ) : null}
-        <Button title="Sair" variant="text" onPress={sair} />
-      </Section>
+      <Card testID="perfil">
+        <View style={styles.profile}>
+          <View
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            style={[styles.avatar, { backgroundColor: theme.action }]}
+          >
+            <Text style={[styles.avatarText, { color: theme.onBlue }]}>
+              {(nome ?? user?.email ?? '?').charAt(0).toUpperCase()}
+            </Text>
+          </View>
+          <View style={styles.profileTexts}>
+            {nome ? (
+              <Text style={[styles.profileName, { color: theme.ink }]}>
+                {nome}
+              </Text>
+            ) : null}
+            {user?.email ? (
+              <Text style={[styles.caption, { color: theme.muted }]}>
+                {user.email}
+              </Text>
+            ) : null}
+          </View>
+        </View>
+      </Card>
 
       <Section title="Lembretes">
         <SwitchRow
@@ -261,15 +277,15 @@ export default function Ajustes() {
 
       <Section title="Privacidade">
         <ListRow
-          icon="shield-checkmark-outline"
-          title="Política de privacidade"
-          onPress={() => Linking.openURL(POLICY_URL)}
-        />
-        <ListRow
           icon="download-outline"
           title="Exportar meus dados"
           subtitle={exportacao === 'preparando' ? 'Preparando…' : undefined}
           onPress={exportar}
+        />
+        <ListRow
+          icon="shield-checkmark-outline"
+          title="Política de privacidade"
+          onPress={() => Linking.openURL(POLICY_URL)}
         />
         {exportacao === 'pronta' ? (
           <Text
@@ -286,14 +302,26 @@ export default function Ajustes() {
         ) : null}
       </Section>
 
-      <Card>
+      <Card testID="card-conta">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Sair"
+          onPress={sair}
+          style={styles.accountRow}
+        >
+          <Text style={[styles.text, { color: theme.ink }]}>Sair</Text>
+        </Pressable>
         {exclusao === 'fechada' ? (
-          <Button
-            title="Excluir conta"
-            variant="text"
-            danger
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Excluir conta"
             onPress={() => setExclusao('confirmando')}
-          />
+            style={styles.accountRow}
+          >
+            <Text style={[styles.danger, { color: theme.danger }]}>
+              Excluir conta
+            </Text>
+          </Pressable>
         ) : (
           <View style={styles.confirm}>
             <Text style={[styles.text, { color: theme.ink }]}>
@@ -333,6 +361,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
   },
   confirm: { gap: space.md },
+  profile: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  avatar: {
+    width: touchTarget,
+    height: touchTarget,
+    borderRadius: radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarText: { ...type.headline, fontFamily: fonts.textSemibold },
+  profileTexts: { flex: 1, gap: space.xs },
+  profileName: { ...type.headline, fontFamily: fonts.textSemibold },
+  accountRow: { minHeight: touchTarget, justifyContent: 'center' },
+  danger: { ...type.body, fontFamily: fonts.textSemibold },
   segments: {
     flexDirection: 'row',
     gap: space.xs,
