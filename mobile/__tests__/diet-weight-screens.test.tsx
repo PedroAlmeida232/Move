@@ -234,6 +234,7 @@ describe('tela Peso', () => {
 
   async function registrar(user: User, texto: string) {
     await user.press(screen.getByRole('button', { name: 'Registrar peso' }));
+    await user.clear(screen.getByLabelText('Peso de hoje (kg)'));
     await user.type(screen.getByLabelText('Peso de hoje (kg)'), texto);
     await user.press(screen.getByRole('button', { name: 'Salvar peso' }));
   }

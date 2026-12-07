@@ -114,7 +114,9 @@ describe('guarda de rotas', () => {
     const app = await abrir('/');
 
     expect(app.getPathname()).toBe('/entrar');
-    expect(screen.getByRole('header', { name: 'No mesmo ritmo.' })).toBeOnTheScreen();
+    expect(
+      screen.getByRole('header', { name: 'No mesmo ritmo.' }),
+    ).toBeOnTheScreen();
     expect(
       screen.queryByRole('header', { name: SAUDACAO }),
     ).not.toBeOnTheScreen();
