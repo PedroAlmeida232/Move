@@ -1,4 +1,4 @@
-import { render, screen, userEvent } from '@testing-library/react-native';
+import { screen, userEvent } from '@testing-library/react-native';
 
 import Plano from '../app/(tabs)/plano';
 import { getPlan, getWorkouts } from '../src/features/workout/api';
@@ -96,10 +96,7 @@ describe('Plano no layout do design', () => {
       await screen.findByRole('button', { name: 'Começar treino' }),
     );
 
-    expect(mockPush).toHaveBeenCalledWith({
-      pathname: '/',
-      params: { iniciar: '1' },
-    });
+    expect(mockPush).toHaveBeenCalledWith('/treino');
   });
 
   it('o descanso avisa qual é o próximo treino', async () => {

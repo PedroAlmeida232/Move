@@ -44,9 +44,24 @@ beforeEach(() => {
 });
 afterEach(() => jest.useRealTimers());
 
+function Raiz() {
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="(abas)" />
+    </Stack>
+  );
+}
+function Abas() {
+  return (
+    <Tabs screenOptions={{ headerShown: false }}>
+      <Tabs.Screen name="index" />
+      <Tabs.Screen name="outra" />
+    </Tabs>
+  );
+}
 const rotas = {
-  _layout: () => <Stack screenOptions={{ headerShown: false }} />,
-  '(abas)/_layout': () => <Tabs screenOptions={{ headerShown: false }} />,
+  _layout: Raiz,
+  '(abas)/_layout': Abas,
   '(abas)/index': Hoje,
   '(abas)/outra': () => <Text>Outra tela</Text>,
 };

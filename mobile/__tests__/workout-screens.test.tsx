@@ -2,16 +2,16 @@ import { screen, userEvent } from '@testing-library/react-native';
 
 import Hoje from '../app/(tabs)/index';
 import Plano from '../app/(tabs)/plano';
-import {
-  getPlan,
-  getWorkouts,
-  postWorkout,
-  type Plan,
-} from '../src/features/workout/api';
+import { getPlan, getWorkouts, type Plan } from '../src/features/workout/api';
 import { renderScreen } from '../test-utils/renderScreen';
 
 // O histórico do progresso (usado na celebração) não é o foco aqui: falha em silêncio.
 jest.mock('../src/lib/api', () => ({ apiFetch: jest.fn() }));
+
+jest.mock('expo-router', () => ({
+  ...jest.requireActual('expo-router'),
+  useFocusEffect: jest.fn(),
+}));
 
 jest.mock('../src/features/workout/api', () => ({
   getPlan: jest.fn(),
@@ -20,7 +20,6 @@ jest.mock('../src/features/workout/api', () => ({
 }));
 
 const mockGetPlan = getPlan as jest.Mock;
-const mockPostWorkout = postWorkout as jest.Mock;
 
 // 2026-11-20 é sexta-feira (5).
 const AGORA = new Date('2026-11-20T15:00:00Z');
@@ -73,15 +72,13 @@ afterEach(() => jest.useRealTimers());
 describe('tela Hoje', () => {
   it('mostra o treino do dia da semana atual', async () => {
     mockGetPlan.mockResolvedValue(plano);
-    const user = userEvent.setup();
     await renderScreen(<Hoje />);
 
     expect(await screen.findByText('Costas e postura')).toBeOnTheScreen();
-    await user.press(screen.getByRole('button', { name: 'Começar treino' }));
-    expect(screen.getByText('Serrote')).toBeOnTheScreen();
-    expect(screen.getByText('Face pull')).toBeOnTheScreen();
-    expect(screen.queryByText('Supino com halteres')).not.toBeOnTheScreen();
-    expect(screen.getByText('0 de 4 séries')).toBeOnTheScreen();
+    expect(
+      screen.getByText('2 exercícios · cerca de 10 min'),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText('Peito e ombros')).not.toBeOnTheScreen();
   });
 
   it('mostra o estado de carregando enquanto busca o plano', async () => {

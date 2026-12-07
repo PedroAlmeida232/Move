@@ -180,7 +180,7 @@ describe('tela do treino em andamento', () => {
     (getPlan as jest.Mock)
       .mockReset()
       .mockRejectedValueOnce(new Error('rede'))
-      .mockResolvedValueOnce(plano);
+      .mockResolvedValue(plano);
     const user = userEvent.setup();
     await renderScreen(<Treino />);
 

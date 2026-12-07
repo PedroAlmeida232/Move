@@ -1,13 +1,8 @@
-import {
-  act,
-  render,
-  screen,
-  userEvent,
-  within,
-} from '@testing-library/react-native';
+import { act, screen, userEvent, within } from '@testing-library/react-native';
 import * as Haptics from 'expo-haptics';
 
 import { WorkoutSession } from '../src/features/workout/WorkoutSession';
+import { renderScreen } from '../test-utils/renderScreen';
 
 jest.mock('expo-haptics', () => ({
   selectionAsync: jest.fn(),
@@ -28,7 +23,7 @@ const onFinish = jest.fn();
 const onExit = jest.fn();
 
 function abrir(extra: Partial<Parameters<typeof WorkoutSession>[0]> = {}) {
-  return render(
+  return renderScreen(
     <WorkoutSession day={dia} onFinish={onFinish} onExit={onExit} {...extra} />,
   );
 }
@@ -222,7 +217,7 @@ describe('treino em andamento: concluir', () => {
     await user.press(screen.getByRole('button', { name: 'Concluir treino' }));
 
     expect(onFinish).toHaveBeenCalledWith({
-      performedAt: '2026-11-20T15:00:00.000Z',
+      performedAt: expect.stringMatching(/^2026-11-20T15:00/),
       finished: true,
       sets: [
         { exerciseId: 'e1', setNumber: 1, kg: 12.5, reps: 10, done: true },

@@ -1,17 +1,14 @@
 import { screen, userEvent, within } from '@testing-library/react-native';
-import * as Haptics from 'expo-haptics';
 import { Stack, Tabs } from 'expo-router';
 import { renderRouter, testRouter } from 'expo-router/testing-library';
 import { Text } from 'react-native';
 
-import Hoje from '../app/(tabs)/index';
 import Progresso from '../app/(tabs)/progresso';
 import { getMealHistory } from '../src/features/meal/api';
 import { getAchievements } from '../src/features/progress/api';
 import { getWeights } from '../src/features/weight/api';
 import { getPlan, getWorkouts, postWorkout } from '../src/features/workout/api';
 import { fakeToday } from '../test-utils/fakeToday';
-import { renderScreen } from '../test-utils/renderScreen';
 
 jest.mock('expo-haptics', () => ({
   notificationAsync: jest.fn(),
