@@ -67,8 +67,10 @@ describe('Peso: número grande', () => {
     mockGetWeights.mockResolvedValue([registro('2026-11-10', 81.2)]);
     await renderScreen(<Peso />);
 
-    await screen.findByLabelText('Peso atual: 81,2 kg');
-    expect(screen.getByText('81,2')).toHaveStyle({ fontFamily: fonts.number });
+    const atual = await screen.findByLabelText('Peso atual: 81,2 kg');
+    expect(within(atual).getByText('81,2')).toHaveStyle({
+      fontFamily: fonts.number,
+    });
   });
 });
 
