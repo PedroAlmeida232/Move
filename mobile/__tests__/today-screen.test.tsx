@@ -188,6 +188,7 @@ describe('tela Hoje', () => {
     ).toBeOnTheScreen();
   });
 
+  // A API guarda o nome do exercício na série; o histórico chega com o nome no exerciseId.
   it('no treino, mostra a carga da última vez vinda do histórico', async () => {
     dados({
       sessions: [
@@ -196,7 +197,13 @@ describe('tela Hoje', () => {
           performedAt: '2026-11-20T15:00:00.000Z',
           finished: true,
           sets: [
-            { exerciseId: 'e1', setNumber: 1, kg: 14, reps: 10, done: true },
+            {
+              exerciseId: 'Serrote',
+              setNumber: 1,
+              kg: 14,
+              reps: 10,
+              done: true,
+            },
           ],
         },
       ],

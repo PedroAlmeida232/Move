@@ -25,7 +25,7 @@ afterEach(() => jest.useRealTimers());
 describe('carga da última vez', () => {
   it('mostra a carga anterior e sugere no campo de carga', async () => {
     await render(
-      <TodayWorkout day={dia} lastLoads={{ e1: { kg: 12.5, reps: 10 } }} />,
+      <TodayWorkout day={dia} lastLoads={{ Remada: { kg: 12.5, reps: 10 } }} />,
     );
 
     expect(screen.getByText('Da última vez: 12,5 kg × 10')).toBeOnTheScreen();
@@ -36,7 +36,7 @@ describe('carga da última vez', () => {
 
   it('sem histórico do exercício, não mostra nada', async () => {
     await render(
-      <TodayWorkout day={dia} lastLoads={{ e1: { kg: 12.5, reps: 10 } }} />,
+      <TodayWorkout day={dia} lastLoads={{ Remada: { kg: 12.5, reps: 10 } }} />,
     );
 
     expect(screen.getAllByText(/Da última vez/)).toHaveLength(1);
