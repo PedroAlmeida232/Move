@@ -1,7 +1,14 @@
 import { useRouter, type Href } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { numberType, radius, space, type, useTheme } from '../../lib/theme';
+import {
+  fonts,
+  numberType,
+  radius,
+  space,
+  type,
+  useTheme,
+} from '../../lib/theme';
 
 export type BentoTile = {
   label: string;
@@ -12,6 +19,8 @@ export type BentoTile = {
   detail?: string;
   /** Linha de apoio em azul (uma boa notícia, como a variação do peso). */
   highlight?: boolean;
+  /** Valor em palavra (o nome do nível): fonte de título em itálico. */
+  word?: boolean;
   /** Barra fina embaixo do número, em porcentagem (as calorias do dia). */
   bar?: number;
   /** Nome lido pelo leitor de tela; padrão: "rótulo: valor unidade". */
@@ -46,7 +55,7 @@ export function TodayBento({ tiles }: { tiles: BentoTile[] }) {
             maxFontSizeMultiplier={1.3}
             numberOfLines={1}
             adjustsFontSizeToFit
-            style={[styles.value, { color: theme.ink }]}
+            style={[t.word ? styles.word : styles.value, { color: theme.ink }]}
           >
             {t.value}
             {t.unit ? (
@@ -97,6 +106,7 @@ const styles = StyleSheet.create({
   },
   label: { ...type.caption },
   value: { ...numberType.l },
+  word: { ...type.title, fontFamily: fonts.displayItalic },
   unit: { ...type.headline },
   track: {
     height: 6,

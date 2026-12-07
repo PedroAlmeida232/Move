@@ -102,6 +102,7 @@ function tilesOf(
     {
       label: `Nível ${level.index + 1}`,
       value: level.name,
+      word: true,
       detail: nextText,
       a11y: `Nível ${level.index + 1}: ${level.name}. ${nextText}`,
       href: '/progresso',
