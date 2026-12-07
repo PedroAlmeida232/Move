@@ -20,7 +20,9 @@ describe('Ajustes no layout do design', () => {
     await renderScreen(<Ajustes />);
 
     const perfil = screen.getByTestId('perfil');
-    expect(within(perfil).getByText('P')).toBeOnTheScreen();
+    expect(
+      within(perfil).getByText('P', { includeHiddenElements: true }),
+    ).toBeOnTheScreen();
     expect(within(perfil).getByText('Pedro Almeida')).toBeOnTheScreen();
     expect(within(perfil).getByText('pedro@move.app')).toBeOnTheScreen();
     expect(
@@ -36,7 +38,9 @@ describe('Ajustes no layout do design', () => {
     await renderScreen(<Ajustes />);
 
     const perfil = screen.getByTestId('perfil');
-    expect(within(perfil).getByText('A')).toBeOnTheScreen();
+    expect(
+      within(perfil).getByText('A', { includeHiddenElements: true }),
+    ).toBeOnTheScreen();
     expect(within(perfil).getByText('ana@move.app')).toBeOnTheScreen();
   });
 

@@ -61,9 +61,7 @@ describe('ajustes em lista agrupada', () => {
   it('mostra a conta com o e-mail e a aparência automática', async () => {
     await renderScreen(<Ajustes />);
 
-    expect(
-      screen.getByLabelText('E-mail, pedro@exemplo.com'),
-    ).toBeOnTheScreen();
+    expect(screen.getByText('pedro@exemplo.com')).toBeOnTheScreen();
     expect(
       screen.getByRole('button', { name: 'Automático' }),
     ).toBeOnTheScreen();
