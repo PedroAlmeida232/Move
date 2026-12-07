@@ -1,9 +1,7 @@
 import { render, screen, userEvent } from '@testing-library/react-native';
-import * as Haptics from 'expo-haptics';
 
 import Plano from '../app/(tabs)/plano';
 import { getPlan, getWorkouts } from '../src/features/workout/api';
-import { TodayWorkout } from '../src/features/workout/TodayWorkout';
 import { fakeToday } from '../test-utils/fakeToday';
 import { renderScreen } from '../test-utils/renderScreen';
 
@@ -38,29 +36,6 @@ beforeEach(() => {
   (getWorkouts as jest.Mock).mockResolvedValue([]);
 });
 afterEach(() => jest.useRealTimers());
-
-describe('treino do dia', () => {
-  it('cada exercício fica num card próprio', async () => {
-    await render(<TodayWorkout day={dia} />);
-
-    expect(screen.getByTestId('exercicio-e1')).toHaveTextContent(/Serrote/);
-    expect(screen.getByTestId('exercicio-e2')).toHaveTextContent(/Face pull/);
-  });
-
-  it('marcar uma série atualiza a barra e dá vibração leve', async () => {
-    const user = userEvent.setup();
-    await render(<TodayWorkout day={dia} />);
-
-    await user.press(
-      screen.getByRole('checkbox', { name: 'Concluir série 1 de Serrote' }),
-    );
-
-    expect(
-      screen.getByRole('progressbar', { name: 'Progresso do treino' }),
-    ).toHaveAccessibilityValue({ now: 25 });
-    expect(Haptics.selectionAsync).toHaveBeenCalledTimes(1);
-  });
-});
 
 describe('Plano no layout do design', () => {
   it('o topo mostra de quando é a semana', async () => {
@@ -112,7 +87,7 @@ describe('Plano no layout do design', () => {
     expect(screen.getByLabelText('2. Face pull, 2 × 15')).toBeOnTheScreen();
   });
 
-  it('no dia de hoje, Começar treino leva ao treino no Hoje', async () => {
+  it('no dia de hoje, Começar treino abre o treino em andamento', async () => {
     (getPlan as jest.Mock).mockResolvedValue(plano);
     const user = userEvent.setup();
     await renderScreen(<Plano />);

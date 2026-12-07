@@ -24,7 +24,7 @@ jest.mock('../src/features/progress/api', () => ({
 }));
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: mockPush }),
-  useLocalSearchParams: () => ({}),
+  useFocusEffect: jest.fn(),
 }));
 
 // Sexta-feira, 27/11/2026, 9h.

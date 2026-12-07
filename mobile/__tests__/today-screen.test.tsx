@@ -21,9 +21,10 @@ jest.mock('../src/features/weight/api', () => ({ getWeights: jest.fn() }));
 jest.mock('../src/features/progress/api', () => ({
   getAchievements: jest.fn(),
 }));
+const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ push: jest.fn() }),
-  useLocalSearchParams: () => ({}),
+  useRouter: () => ({ push: mockPush }),
+  useFocusEffect: jest.fn(),
 }));
 
 const mocks = {
@@ -176,7 +177,7 @@ describe('tela Hoje', () => {
     ).toBeOnTheScreen();
   });
 
-  it('o card do treino de hoje mostra o nome e abre os exercícios em Começar treino', async () => {
+  it('o card do treino de hoje mostra o nome e Começar treino abre o treino em andamento', async () => {
     dados();
     const user = userEvent.setup();
     await renderScreen(<Hoje />);
@@ -189,40 +190,7 @@ describe('tela Hoje', () => {
 
     await user.press(screen.getByRole('button', { name: 'Começar treino' }));
 
-    expect(screen.getByText('Serrote')).toBeOnTheScreen();
-    expect(
-      screen.getByRole('button', { name: 'Concluir treino' }),
-    ).toBeOnTheScreen();
-  });
-
-  // A API guarda o nome do exercício na série; o histórico chega com o nome no exerciseId.
-  it('no treino, mostra a carga da última vez vinda do histórico', async () => {
-    dados({
-      sessions: [
-        {
-          id: 's1',
-          performedAt: '2026-11-20T15:00:00.000Z',
-          finished: true,
-          sets: [
-            {
-              exerciseId: 'Serrote',
-              setNumber: 1,
-              kg: 14,
-              reps: 10,
-              done: true,
-            },
-          ],
-        },
-      ],
-    });
-    const user = userEvent.setup();
-    await renderScreen(<Hoje />);
-    await screen.findByText('Costas e postura');
-    await screen.findByLabelText(/Sequência/);
-
-    await user.press(screen.getByRole('button', { name: 'Começar treino' }));
-
-    expect(screen.getByText('Da última vez: 14 kg × 10')).toBeOnTheScreen();
+    expect(mockPush).toHaveBeenCalledWith('/treino');
   });
 
   it('com o treino de hoje já concluído, o card avisa', async () => {
