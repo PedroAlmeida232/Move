@@ -143,6 +143,18 @@ describe('descanso entre séries', () => {
     ).toBeOnTheScreen();
   });
 
+  it('Pular também é curto na tela, com o nome completo para o leitor de tela', async () => {
+    jest.useFakeTimers();
+    await render(<TodayWorkout day={dia} />);
+    await marcar('Concluir série 1 de Remada');
+
+    expect(
+      within(screen.getByRole('button', { name: 'Pular descanso' })).getByText(
+        'Pular',
+      ),
+    ).toBeOnTheScreen();
+  });
+
   it('o descanso aparece no card do exercício que acabou de ser marcado', async () => {
     jest.useFakeTimers();
     await render(<TodayWorkout day={dia} />);
