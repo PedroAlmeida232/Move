@@ -1,4 +1,5 @@
 import * as Haptics from 'expo-haptics';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
 import { formatInt, formatNumber } from '../../src/domain/format';
@@ -117,7 +118,10 @@ export default function Hoje() {
   const name = useDisplayName();
   const [todayDate] = useState(todayKey);
   const [hour] = useState(() => new Date().getHours());
-  const [started, setStarted] = useState(false);
+  const [startedHere, setStarted] = useState(false);
+  // "Começar treino" no Plano abre o Hoje com ?iniciar=1.
+  const { iniciar } = useLocalSearchParams<{ iniciar?: string }>();
+  const started = startedHere || iniciar === '1';
   const [newLevel, setNewLevel] = useState<string | null>(null);
 
   // Compara o nível antes e depois do treino salvo. Sem histórico carregado, não celebra.
