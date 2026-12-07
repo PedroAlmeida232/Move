@@ -1,8 +1,10 @@
 import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { parseAmount } from '../../src/domain/diet';
 import { formatNumber } from '../../src/domain/format';
+import { dayLabel } from '../../src/domain/today';
 import {
   sortByDate,
   validateWeight,
@@ -13,6 +15,9 @@ import { putWeight, type WeightRecord } from '../../src/features/weight/api';
 import { useWeights } from '../../src/features/weight/useWeights';
 import { WeightChart } from '../../src/features/weight/WeightChart';
 import {
+  fonts,
+  iconSize,
+  labelType,
   numberType,
   radius,
   space,
@@ -21,15 +26,15 @@ import {
   useTheme,
 } from '../../src/lib/theme';
 import { todayKey } from '../../src/lib/time';
-import { ErrorText, Field } from '../../src/lib/ui';
+import { ErrorText } from '../../src/lib/ui';
 import { Button } from '../../src/lib/ui/Button';
 import { Card } from '../../src/lib/ui/Card';
 import { EmptyState } from '../../src/lib/ui/EmptyState';
+import { Icon } from '../../src/lib/ui/Icon';
 import { ErrorState } from '../../src/lib/ui/ErrorState';
 import { Screen } from '../../src/lib/ui/Screen';
 import { Sheet } from '../../src/lib/ui/Sheet';
 import { Skeleton } from '../../src/lib/ui/Skeleton';
-import { StatTile } from '../../src/lib/ui/StatTile';
 
 const RANGES: { key: WeightRange; label: string; period: string }[] = [
   { key: '30d', label: '30 dias', period: 'em 30 dias' },
@@ -50,6 +55,33 @@ export default function Peso() {
     setRange(next);
     weights.refresh();
   }
+
+  const segments = (
+    <View style={[styles.segments, { backgroundColor: theme.fill }]}>
+      {RANGES.map((r) => {
+        const active = r.key === range;
+        return (
+          <Pressable
+            key={r.key}
+            accessibilityRole="button"
+            accessibilityLabel={r.label}
+            accessibilityState={{ selected: active }}
+            onPress={() => choose(r.key)}
+            style={[styles.segment, active && { backgroundColor: theme.card }]}
+          >
+            <Text
+              style={[
+                styles.segmentLabel,
+                { color: active ? theme.blue : theme.ink },
+              ]}
+            >
+              {r.label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
 
   let content;
   if (weights.state.status === 'loading') {
@@ -72,7 +104,6 @@ export default function Peso() {
           <View
             accessible
             accessibilityLabel={`Peso atual: ${formatNumber(last.kg)} kg`}
-            style={styles.current}
           >
             <Text
               maxFontSizeMultiplier={1.2}
@@ -80,22 +111,59 @@ export default function Peso() {
             >
               {formatNumber(last.kg)}
             </Text>
-            <Text style={[styles.unit, { color: theme.muted }]}>kg</Text>
           </View>
-          <StatTile
-            label={`Variação ${period}`}
-            value={change.text}
-            color={
-              change.tone === 'loss'
-                ? theme.sucesso
-                : change.tone === 'gain'
-                  ? theme.ink
-                  : theme.muted
-            }
-          />
+          <View style={styles.heroSide}>
+            <Text style={[styles.unit, { color: theme.muted }]}>kg</Text>
+            <Text
+              accessibilityLabel={`Variação ${period}: ${change.text}`}
+              style={[styles.change, { color: theme.blue }]}
+            >
+              {change.text} {period}
+            </Text>
+          </View>
         </View>
+        {segments}
         <Card>
           <WeightChart entries={entries} />
+        </Card>
+        <Text
+          accessibilityRole="header"
+          style={[labelType, { color: theme.muted }]}
+        >
+          Registros
+        </Text>
+        <Card>
+          {recent(entries).map((r) => {
+            const when = r.date === today ? 'Hoje' : dayLabel(r.date);
+            return (
+              <View
+                key={r.date}
+                testID="registro"
+                accessible
+                accessibilityLabel={[
+                  `${when}: ${formatNumber(r.kg)} kg`,
+                  r.diff,
+                ]
+                  .filter(Boolean)
+                  .join(', ')}
+                style={styles.row}
+              >
+                <Text style={[styles.rowDate, { color: theme.ink }]}>
+                  {when}
+                </Text>
+                <View style={styles.rowRight}>
+                  {r.diff ? (
+                    <Text style={[styles.rowDiff, { color: theme.blue }]}>
+                      {r.diff}
+                    </Text>
+                  ) : null}
+                  <Text style={[styles.rowKg, { color: theme.ink }]}>
+                    {formatNumber(r.kg)}
+                  </Text>
+                </View>
+              </View>
+            );
+          })}
         </Card>
       </View>
     ) : (
@@ -108,41 +176,34 @@ export default function Peso() {
   }
 
   return (
-    <Screen title="Peso">
-      <View style={[styles.segments, { backgroundColor: theme.fill }]}>
-        {RANGES.map((r) => {
-          const active = r.key === range;
-          return (
-            <Pressable
-              key={r.key}
-              accessibilityRole="button"
-              accessibilityLabel={r.label}
-              accessibilityState={{ selected: active }}
-              onPress={() => choose(r.key)}
-              style={[
-                styles.segment,
-                active && { backgroundColor: theme.card },
-              ]}
-            >
-              <Text
-                style={[
-                  styles.segmentLabel,
-                  { color: active ? theme.blue : theme.ink },
-                ]}
-              >
-                {r.label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+    <Screen
+      title="Peso"
+      headerRight={
+        weights.state.status === 'ready' ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Registrar peso"
+            onPress={() => setOpen(true)}
+            style={({ pressed }) => [
+              styles.add,
+              { backgroundColor: theme.action, opacity: pressed ? 0.8 : 1 },
+            ]}
+          >
+            <Icon name="add" color={theme.onBlue} size={iconSize.sm} />
+            <Text style={[styles.addText, { color: theme.onBlue }]}>
+              Registrar
+            </Text>
+          </Pressable>
+        ) : null
+      }
+    >
       {content}
       {weights.state.status === 'ready' ? (
         <>
-          <Button title="Registrar peso" onPress={() => setOpen(true)} />
           <WeightSheet
             visible={open}
             date={today}
+            last={weights.state.data.at(-1)?.kg ?? null}
             onClose={() => setOpen(false)}
             onSaved={(saved) => {
               weights.update((list) =>
@@ -163,21 +224,31 @@ export default function Peso() {
 function WeightSheet({
   visible,
   date,
+  last,
   onClose,
   onSaved,
 }: {
   visible: boolean;
   date: string;
+  /** Último peso registrado: a folha começa nele. */
+  last: number | null;
   onClose: () => void;
   onSaved: (saved: WeightRecord) => void;
 }) {
-  const [text, setText] = useState('');
+  const theme = useTheme();
+  const start = last === null ? '' : formatNumber(last);
+  const [text, setText] = useState(start);
   const [error, setError] = useState<string | null>(null);
   const [saveError, setSaveError] = useState(false);
   const [busy, setBusy] = useState(false);
 
+  function step(delta: number) {
+    const current = parseAmount(text) ?? STEP_FROM;
+    setText(formatNumber(Math.round((current + delta) * 10) / 10));
+  }
+
   function close() {
-    setText('');
+    setText(start);
     setError(null);
     setSaveError(false);
     onClose();
@@ -193,7 +264,6 @@ function WeightSheet({
     try {
       const saved = await putWeight(date, kg);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      setText('');
       onSaved(saved);
     } catch {
       setSaveError(true);
@@ -203,15 +273,34 @@ function WeightSheet({
 
   return (
     <Sheet visible={visible} title="Registrar peso" onClose={close}>
-      <Field
-        label="Peso de hoje (kg)"
-        value={text}
-        error={error}
-        onChangeText={setText}
-        keyboardType="decimal-pad"
-        placeholder="80,5"
-        autoFocus
-      />
+      <Text style={[styles.sheetDate, { color: theme.muted }]}>
+        Hoje · {dayLabel(date)}
+      </Text>
+      <View style={styles.stepper}>
+        <StepButton
+          label="Diminuir 100 gramas"
+          icon="remove"
+          onPress={() => step(-0.1)}
+        />
+        <TextInput
+          accessibilityLabel="Peso de hoje (kg)"
+          value={text}
+          onChangeText={setText}
+          keyboardType="decimal-pad"
+          placeholder="80,5"
+          placeholderTextColor={theme.faint}
+          style={[styles.draft, { color: theme.ink }]}
+        />
+        <StepButton
+          label="Aumentar 100 gramas"
+          icon="add"
+          onPress={() => step(0.1)}
+        />
+      </View>
+      {error ? <ErrorText>{error}</ErrorText> : null}
+      <Text style={[styles.hint, { color: theme.muted }]}>
+        Pese-se no mesmo horário, de preferência ao acordar.
+      </Text>
       {saveError ? (
         <ErrorText>Não foi possível salvar o peso. Tente de novo.</ErrorText>
       ) : null}
@@ -220,17 +309,88 @@ function WeightSheet({
   );
 }
 
+/** Sem peso anterior, o + e o − partem daqui. */
+const STEP_FROM = 70;
+
+function StepButton({
+  label,
+  icon,
+  onPress,
+}: {
+  label: string;
+  icon: 'add' | 'remove';
+  onPress: () => void;
+}) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.stepButton,
+        { backgroundColor: theme.line, opacity: pressed ? 0.7 : 1 },
+      ]}
+    >
+      <Icon name={icon} color={theme.ink} />
+    </Pressable>
+  );
+}
+
+/** Os três registros mais recentes, do mais novo, com a diferença para o anterior. */
+function recent(entries: WeightRecord[]) {
+  return entries
+    .map((e, i) => ({
+      date: e.date,
+      kg: e.kg,
+      diff: i > 0 ? weightChange([entries[i - 1], e]).text : null,
+    }))
+    .slice(-3)
+    .reverse();
+}
+
 const styles = StyleSheet.create({
   hero: { gap: space.lg },
-  heroRow: {
+  heroRow: { flexDirection: 'row', alignItems: 'flex-end', gap: space.md },
+  heroSide: { flex: 1, gap: space.xs, paddingBottom: space.sm },
+  big: { ...numberType.xl },
+  unit: { ...type.title },
+  change: { ...type.callout, fontFamily: fonts.textSemibold },
+  add: {
     flexDirection: 'row',
-    alignItems: 'flex-end',
+    alignItems: 'center',
+    gap: space.xs,
+    minHeight: touchTarget,
+    paddingHorizontal: space.lg,
+    borderRadius: radius.full,
+  },
+  addText: { ...type.callout, fontFamily: fonts.textSemibold },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    minHeight: touchTarget,
+  },
+  rowDate: { ...type.body },
+  rowRight: { flexDirection: 'row', alignItems: 'baseline', gap: space.sm },
+  rowDiff: { ...type.caption },
+  rowKg: { ...numberType.m },
+  sheetDate: { ...type.callout },
+  stepper: {
+    flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'space-between',
     gap: space.md,
   },
-  current: { flexDirection: 'row', alignItems: 'baseline', gap: space.xs },
-  big: { ...numberType.xl },
-  unit: { ...type.headline },
+  stepButton: {
+    width: 64,
+    height: 64,
+    borderRadius: radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  draft: { ...numberType.l, flex: 1, minWidth: 0, textAlign: 'center' },
+  hint: { ...type.callout, textAlign: 'center' },
   segments: {
     flexDirection: 'row',
     borderRadius: radius.md,
