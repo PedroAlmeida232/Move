@@ -138,7 +138,7 @@ describe('Button', () => {
         <Button title="Salvar" variant={variant} onPress={onPress} />,
       );
       const button = screen.getByRole('button', { name: 'Salvar' });
-      expect(button).toHaveStyle({ minHeight: 44 });
+      expect(button).toHaveStyle({ minHeight: 56 });
       await userEvent.setup().press(button);
       expect(onPress).toHaveBeenCalledTimes(1);
     },

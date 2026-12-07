@@ -130,12 +130,13 @@ describe('tela Progresso', () => {
     historico({ sessions: treinos(10), meals: 7, weights: 1 });
     await renderRouter(rotas, { initialUrl: '/' });
 
-    expect(await screen.findByText('Nível 2 · Ativo')).toBeOnTheScreen();
+    expect(await screen.findByText('Nível 2')).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Ativo' })).toBeOnTheScreen();
     expect(screen.getByText('650 XP')).toBeOnTheScreen();
-    const anel = screen.getByRole('progressbar', { name: 'Progresso do nível' });
-    expect(anel).toHaveAccessibilityValue({ now: 10 });
-    expect(within(anel).getByText('10%')).toBeOnTheScreen();
-    expect(screen.getByText('Faltam 1350 XP para Focado')).toBeOnTheScreen();
+    expect(
+      screen.getByRole('progressbar', { name: 'Progresso do nível' }),
+    ).toHaveAccessibilityValue({ now: 10 });
+    expect(screen.getByText('Faltam 1.350 XP para Focado')).toBeOnTheScreen();
   });
 
   it('mostra a sequência atual, o recorde e os treinos completos', async () => {
@@ -153,7 +154,9 @@ describe('tela Progresso', () => {
     historico();
     await renderRouter(rotas, { initialUrl: '/' });
 
-    expect(await screen.findByText('Nível 1 · Iniciante')).toBeOnTheScreen();
+    expect(
+      await screen.findByRole('header', { name: 'Iniciante' }),
+    ).toBeOnTheScreen();
     expect(screen.getByLabelText('Sequência atual: 0 dias')).toBeOnTheScreen();
     expect(screen.getByText('Conquistas 0/8')).toBeOnTheScreen();
     expect(screen.getAllByLabelText(/Bloqueada\./)).toHaveLength(8);
@@ -168,7 +171,9 @@ describe('tela Progresso', () => {
     historico({ sessions });
     await renderRouter(rotas, { initialUrl: '/' });
 
-    expect(await screen.findByText('Nível 5 · Elite')).toBeOnTheScreen();
+    expect(
+      await screen.findByRole('header', { name: 'Elite' }),
+    ).toBeOnTheScreen();
     expect(screen.getByText('Nível máximo')).toBeOnTheScreen();
   });
 
@@ -210,10 +215,14 @@ describe('tela Progresso', () => {
     });
     await renderRouter(rotas, { initialUrl: '/' });
 
-    const feita = await screen.findByLabelText(/^Primeiro treino\. Desbloqueada/);
+    const feita = await screen.findByLabelText(
+      /^Primeiro treino\. Desbloqueada/,
+    );
     expect(feita).not.toBeDisabled();
     expect(
-      within(feita).getByTestId('icone-trophy', { includeHiddenElements: true }),
+      within(feita).getByTestId('icone-trophy', {
+        includeHiddenElements: true,
+      }),
     ).toBeOnTheScreen();
   });
 
@@ -248,7 +257,9 @@ describe('tela Progresso', () => {
     ).toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Tentar de novo' }));
 
-    expect(await screen.findByText('Nível 1 · Iniciante')).toBeOnTheScreen();
+    expect(
+      await screen.findByRole('header', { name: 'Iniciante' }),
+    ).toBeOnTheScreen();
   });
 
   it('mostra o estado de carregando', async () => {

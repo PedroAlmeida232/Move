@@ -5,13 +5,21 @@ import { StyleSheet, Text, View } from 'react-native';
 import {
   dayTotals,
   goalPct,
+  recentMeals,
   validateMeal,
   type MealForm,
+  type MealInput,
 } from '../../src/domain/diet';
-import { formatNumber } from '../../src/domain/format';
-import { getMeals, postMeal, type DayMeals } from '../../src/features/meal/api';
+import { formatInt, formatNumber } from '../../src/domain/format';
+import {
+  getMealHistory,
+  getMeals,
+  postMeal,
+  type DayMeals,
+  type Meal,
+} from '../../src/features/meal/api';
 import { GoalBar } from '../../src/features/meal/GoalBar';
-import { fonts, space, type, useTheme } from '../../src/lib/theme';
+import { numberType, radius, space, type, useTheme } from '../../src/lib/theme';
 import { todayKey } from '../../src/lib/time';
 import { ErrorText, Field } from '../../src/lib/ui';
 import { Button } from '../../src/lib/ui/Button';
@@ -19,7 +27,7 @@ import { Card } from '../../src/lib/ui/Card';
 import { EmptyState } from '../../src/lib/ui/EmptyState';
 import { ErrorState } from '../../src/lib/ui/ErrorState';
 import { ListRow } from '../../src/lib/ui/ListRow';
-import { ProgressRing } from '../../src/lib/ui/ProgressRing';
+import { percentA11y } from '../../src/lib/ui/percent';
 import { Screen } from '../../src/lib/ui/Screen';
 import { Sheet } from '../../src/lib/ui/Sheet';
 import { Skeleton } from '../../src/lib/ui/Skeleton';
@@ -38,7 +46,11 @@ const FIELDS: { key: keyof MealForm; label: string; numeric: boolean }[] = [
 export default function Dieta() {
   const [today] = useState(todayKey);
   const day = useResource(() => getMeals(today));
+  // Histórico para "Recentes" na folha. Se falhar, a folha só não mostra a seção.
+  const history = useResource(async () => (await getMealHistory()).meals);
   const [open, setOpen] = useState(false);
+  const recents =
+    history.state.status === 'ready' ? recentMeals(history.state.data) : [];
 
   let content;
   if (day.state.status === 'loading') {
@@ -65,9 +77,11 @@ export default function Dieta() {
         <AddMealSheet
           visible={open}
           date={today}
+          recents={recents}
           onClose={() => setOpen(false)}
           onSaved={(meal) => {
             day.update((d) => ({ ...d, meals: [...d.meals, meal] }));
+            history.update((list) => [...list, meal]);
             setOpen(false);
           }}
         />
@@ -84,52 +98,91 @@ function Summary({ data }: { data: DayMeals }) {
   const kcal = Math.round(totals.kcal);
   const left = data.goals.kcal - kcal;
   const status =
-    left >= 0 ? `Faltam ${left} kcal` : `${-left} kcal acima da meta`;
+    left >= 0
+      ? `Faltam ${formatInt(left)} kcal`
+      : `${formatInt(-left)} kcal acima da meta`;
+  // Quanto da meta de calorias veio de cada macro (4 kcal/g; gordura 9 kcal/g).
+  const share = (g: number, perGram: number) =>
+    Math.round(goalPct(g * perGram, data.goals.kcal));
+  const parts = [
+    { key: 'p', pct: share(totals.protein, 4), color: theme.action },
+    { key: 'c', pct: share(totals.carbs, 4), color: theme.r2 },
+    { key: 'f', pct: share(totals.fat, 9), color: theme.r3 },
+  ];
   return (
-    <Card>
-      <View style={styles.summary}>
-        <ProgressRing
-          label="Calorias"
-          value={goalPct(totals.kcal, data.goals.kcal)}
-          color={theme.r3}
-        >
-          <Text style={[styles.ringValue, { color: theme.ink }]}>{kcal}</Text>
-          <Text style={[styles.ringCaption, { color: theme.muted }]}>
-            de {data.goals.kcal} kcal
-          </Text>
-        </ProgressRing>
-        <View style={styles.macros}>
+    <View style={styles.summary}>
+      <View style={styles.head}>
+        <View>
           <Text
-            style={[
-              styles.status,
-              { color: left >= 0 ? theme.ink : theme.alerta },
-            ]}
+            maxFontSizeMultiplier={1.2}
+            style={[styles.big, { color: theme.ink }]}
           >
-            {status}
+            {formatInt(kcal)}
           </Text>
-          <GoalBar
-            label="Proteína"
-            value={totals.protein}
-            goal={data.goals.protein}
-            unit="g"
-          />
-          <GoalBar
-            label="Carboidratos"
-            value={totals.carbs}
-            goal={data.goals.carbs}
-            unit="g"
-            color={theme.r2}
-          />
-          <GoalBar
-            label="Gorduras"
-            value={totals.fat}
-            goal={data.goals.fat}
-            unit="g"
-            color={theme.r3}
+          <Text style={[styles.kcalGoal, { color: theme.muted }]}>
+            de {formatInt(data.goals.kcal)} kcal
+          </Text>
+        </View>
+        <Text
+          style={[
+            styles.status,
+            {
+              color: left >= 0 ? theme.blue : theme.alerta,
+              backgroundColor: theme.card,
+            },
+          ]}
+        >
+          {status}
+        </Text>
+      </View>
+      <View {...percentA11y('Calorias', goalPct(totals.kcal, data.goals.kcal))}>
+        <View
+          accessible
+          accessibilityLabel={`Calorias por macro: proteína ${parts[0].pct}%, carboidratos ${parts[1].pct}% e gorduras ${parts[2].pct}% da meta`}
+          style={styles.bar}
+        >
+          {parts.map((p) =>
+            p.pct > 0 ? (
+              <View
+                key={p.key}
+                style={[styles.seg, { flex: p.pct, backgroundColor: p.color }]}
+              />
+            ) : null,
+          )}
+          <View
+            style={[
+              styles.seg,
+              {
+                flex: Math.max(0, 100 - parts.reduce((s2, p) => s2 + p.pct, 0)),
+                backgroundColor: theme.line,
+              },
+            ]}
           />
         </View>
       </View>
-    </Card>
+      <Card>
+        <GoalBar
+          label="Proteína"
+          value={totals.protein}
+          goal={data.goals.protein}
+          unit="g"
+        />
+        <GoalBar
+          label="Carboidratos"
+          value={totals.carbs}
+          goal={data.goals.carbs}
+          unit="g"
+          color={theme.r2}
+        />
+        <GoalBar
+          label="Gorduras"
+          value={totals.fat}
+          goal={data.goals.fat}
+          unit="g"
+          color={theme.r3}
+        />
+      </Card>
+    </View>
   );
 }
 
@@ -169,14 +222,17 @@ function MealList({ meals }: { meals: DayMeals['meals'] }) {
 function AddMealSheet({
   visible,
   date,
+  recents,
   onClose,
   onSaved,
 }: {
   visible: boolean;
   date: string;
+  recents: MealInput[];
   onClose: () => void;
-  onSaved: (meal: DayMeals['meals'][number]) => void;
+  onSaved: (meal: Meal) => void;
 }) {
+  const theme = useTheme();
   const [form, setForm] = useState<MealForm>(EMPTY);
   const [errors, setErrors] = useState<Partial<Record<keyof MealForm, string>>>(
     {},
@@ -191,17 +247,14 @@ function AddMealSheet({
     onClose();
   }
 
-  async function save() {
-    const { errors: found, meal } = validateMeal(form);
-    setErrors(found);
+  async function post(meal: MealInput) {
     setSaveError(false);
-    if (!meal) return;
-
     setBusy(true);
     try {
       const saved = await postMeal({ ...meal, date });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       setForm(EMPTY);
+      setErrors({});
       onSaved(saved);
     } catch {
       setSaveError(true);
@@ -209,8 +262,41 @@ function AddMealSheet({
     setBusy(false);
   }
 
+  function save() {
+    const { errors: found, meal } = validateMeal(form);
+    setErrors(found);
+    setSaveError(false);
+    if (meal) return post(meal);
+  }
+
   return (
     <Sheet visible={visible} title="Nova refeição" onClose={close}>
+      {recents.length > 0 ? (
+        <View accessibilityLabel="Refeições recentes" style={styles.section}>
+          <Text
+            accessibilityRole="header"
+            style={[styles.caption, { color: theme.muted }]}
+          >
+            Recentes
+          </Text>
+          <Card>
+            {recents.map((meal) => (
+              <ListRow
+                key={meal.name}
+                icon="refresh-outline"
+                title={meal.name}
+                value={`${Math.round(meal.kcal)} kcal`}
+                onPress={() => {
+                  if (!busy) post(meal);
+                }}
+              />
+            ))}
+          </Card>
+          <Text style={[styles.caption, { color: theme.muted }]}>
+            Ou digite uma nova
+          </Text>
+        </View>
+      ) : null}
       {FIELDS.map(({ key, label, numeric }) => (
         <Field
           key={key}
@@ -222,7 +308,9 @@ function AddMealSheet({
         />
       ))}
       {saveError ? (
-        <ErrorText>Não foi possível salvar a refeição. Tente de novo.</ErrorText>
+        <ErrorText>
+          Não foi possível salvar a refeição. Tente de novo.
+        </ErrorText>
       ) : null}
       <Button title="Salvar refeição" onPress={save} loading={busy} />
     </Sheet>
@@ -230,15 +318,24 @@ function AddMealSheet({
 }
 
 const styles = StyleSheet.create({
-  summary: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
-  macros: { flex: 1, gap: space.md },
-  ringValue: { fontFamily: fonts.native, ...type.title, textAlign: 'center' },
-  ringCaption: {
-    fontFamily: fonts.native,
-    ...type.caption,
-    textAlign: 'center',
+  summary: { gap: space.md },
+  head: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
   },
-  status: { fontFamily: fonts.native, ...type.headline },
+  big: { ...numberType.xl },
+  kcalGoal: { ...type.callout },
+  bar: { flexDirection: 'row', gap: 4, height: 14 },
+  seg: { height: 14, borderRadius: 7 },
+  status: {
+    ...type.headline,
+    overflow: 'hidden',
+    borderRadius: radius.full,
+    paddingHorizontal: space.md,
+    paddingVertical: space.sm,
+  },
   section: { gap: space.sm },
-  sectionTitle: { fontFamily: fonts.native, ...type.title },
+  sectionTitle: { ...type.title },
+  caption: { ...type.caption },
 });

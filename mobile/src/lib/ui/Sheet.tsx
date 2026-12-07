@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { fonts, radius, space, type, useTheme } from '../theme';
+import { radius, space, type, useTheme } from '../theme';
 import { Button } from './Button';
 
 /** Folha que sobe da parte de baixo, com título e Cancelar. */
@@ -99,7 +99,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  title: { fontFamily: fonts.native, ...type.title },
+  title: { ...type.title },
   cancel: { minWidth: 96 },
   content: { gap: space.md, paddingTop: space.md },
 });

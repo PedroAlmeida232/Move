@@ -1,7 +1,6 @@
 import { type Ref } from 'react';
 import {
   ActivityIndicator,
-  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -12,9 +11,8 @@ import {
   type TextInputProps,
 } from 'react-native';
 
-import { fonts, radius, space, useTheme } from './theme';
-
-const LOGO = require('../../assets/move-logo.png');
+import { Logo } from './ui/Logo';
+import { fonts, space, useTheme } from './theme';
 
 export function AuthScreen({
   title,
@@ -32,13 +30,9 @@ export function AuthScreen({
       contentContainerStyle={styles.screen}
       keyboardShouldPersistTaps="handled"
     >
-      <Image
-        source={LOGO}
-        accessible
-        accessibilityRole="image"
-        accessibilityLabel="Move"
-        style={styles.logo}
-      />
+      <View style={styles.logo}>
+        <Logo size={40} />
+      </View>
       <Text
         accessibilityRole="header"
         style={[styles.title, { color: theme.ink }]}
@@ -163,17 +157,12 @@ export function TextLink({
 
 const styles = StyleSheet.create({
   screen: { flexGrow: 1, justifyContent: 'center', padding: 24, gap: 8 },
-  logo: {
-    width: 72,
-    height: 72,
-    borderRadius: radius.lg,
-    marginBottom: space.lg,
-  },
-  title: { fontFamily: fonts.native, fontSize: 34, fontWeight: '700' },
+  logo: { marginBottom: space.xl },
+  title: { fontFamily: fonts.displayItalic, fontSize: 40, letterSpacing: -1 },
   subtitle: { fontFamily: fonts.native, fontSize: 16, marginBottom: 8 },
   form: { gap: 16, marginTop: 16 },
   field: { gap: 6 },
-  label: { fontFamily: fonts.native, fontSize: 15, fontWeight: '600' },
+  label: { fontFamily: fonts.textSemibold, fontSize: 15 },
   input: {
     fontFamily: fonts.native,
     fontSize: 17,
@@ -189,7 +178,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  buttonText: { fontFamily: fonts.native, fontSize: 17, fontWeight: '600' },
+  buttonText: { fontFamily: fonts.textSemibold, fontSize: 17 },
   link: { minHeight: 44, justifyContent: 'center', alignItems: 'center' },
   linkText: { fontFamily: fonts.native, fontSize: 16 },
 });

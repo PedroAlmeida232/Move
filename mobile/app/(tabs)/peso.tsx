@@ -13,7 +13,7 @@ import { putWeight, type WeightRecord } from '../../src/features/weight/api';
 import { useWeights } from '../../src/features/weight/useWeights';
 import { WeightChart } from '../../src/features/weight/WeightChart';
 import {
-  fonts,
+  numberType,
   radius,
   space,
   touchTarget,
@@ -67,9 +67,21 @@ export default function Peso() {
     const change = weightChange(entries);
     const period = RANGES.find((r) => r.key === range)!.period;
     content = last ? (
-      <Card>
-        <View style={styles.stats}>
-          <StatTile label="Peso atual" value={`${formatNumber(last.kg)} kg`} />
+      <View style={styles.hero}>
+        <View style={styles.heroRow}>
+          <View
+            accessible
+            accessibilityLabel={`Peso atual: ${formatNumber(last.kg)} kg`}
+            style={styles.current}
+          >
+            <Text
+              maxFontSizeMultiplier={1.2}
+              style={[styles.big, { color: theme.ink }]}
+            >
+              {formatNumber(last.kg)}
+            </Text>
+            <Text style={[styles.unit, { color: theme.muted }]}>kg</Text>
+          </View>
           <StatTile
             label={`Variação ${period}`}
             value={change.text}
@@ -82,8 +94,10 @@ export default function Peso() {
             }
           />
         </View>
-        <WeightChart entries={entries} />
-      </Card>
+        <Card>
+          <WeightChart entries={entries} />
+        </Card>
+      </View>
     ) : (
       <EmptyState
         icon="scale-outline"
@@ -105,7 +119,10 @@ export default function Peso() {
               accessibilityLabel={r.label}
               accessibilityState={{ selected: active }}
               onPress={() => choose(r.key)}
-              style={[styles.segment, active && { backgroundColor: theme.card }]}
+              style={[
+                styles.segment,
+                active && { backgroundColor: theme.card },
+              ]}
             >
               <Text
                 style={[
@@ -204,7 +221,16 @@ function WeightSheet({
 }
 
 const styles = StyleSheet.create({
-  stats: { flexDirection: 'row', gap: space.lg },
+  hero: { gap: space.lg },
+  heroRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    gap: space.md,
+  },
+  current: { flexDirection: 'row', alignItems: 'baseline', gap: space.xs },
+  big: { ...numberType.xl },
+  unit: { ...type.headline },
   segments: {
     flexDirection: 'row',
     borderRadius: radius.md,
@@ -218,5 +244,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  segmentLabel: { fontFamily: fonts.native, ...type.callout },
+  segmentLabel: { ...type.callout },
 });

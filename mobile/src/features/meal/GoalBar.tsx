@@ -34,6 +34,6 @@ export function GoalBar({
 const styles = StyleSheet.create({
   goal: { gap: space.xs },
   row: { flexDirection: 'row', justifyContent: 'space-between' },
-  label: { fontFamily: fonts.native, ...type.callout, fontWeight: '600' },
-  value: { fontFamily: fonts.native, ...type.callout },
+  label: { ...type.callout, fontFamily: fonts.textSemibold },
+  value: { ...type.callout },
 });

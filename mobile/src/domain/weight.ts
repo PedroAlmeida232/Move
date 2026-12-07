@@ -61,7 +61,10 @@ export function chartPoints(
 export type WeightRange = '30d' | '90d' | 'all';
 
 /** Primeiro dia do período, contando hoje; `all` não tem início. */
-export function rangeStart(today: string, range: WeightRange): string | undefined {
+export function rangeStart(
+  today: string,
+  range: WeightRange,
+): string | undefined {
   if (range === 'all') return undefined;
   return addDays(today, range === '30d' ? -29 : -89);
 }

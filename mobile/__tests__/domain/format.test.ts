@@ -1,4 +1,4 @@
-import { formatNumber, shortDate } from '../../src/domain/format';
+import { formatInt, formatNumber, shortDate } from '../../src/domain/format';
 
 describe('formatNumber', () => {
   it('usa vírgula e no máximo uma casa decimal', () => {
@@ -13,5 +13,15 @@ describe('shortDate', () => {
   it('mostra dia e mês', () => {
     expect(shortDate('2026-11-01')).toBe('01/11');
     expect(shortDate('2026-02-28')).toBe('28/02');
+  });
+});
+
+describe('formatInt', () => {
+  it('arredonda e separa milhares com ponto', () => {
+    expect(formatInt(1240)).toBe('1.240');
+    expect(formatInt(2000)).toBe('2.000');
+    expect(formatInt(999.6)).toBe('1.000');
+    expect(formatInt(85)).toBe('85');
+    expect(formatInt(1234567)).toBe('1.234.567');
   });
 });

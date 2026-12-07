@@ -35,11 +35,23 @@ describe('login', () => {
     expect(screen.getByRole('image', { name: 'Move' })).toBeOnTheScreen();
   });
 
+  it('a logo das telas de entrada é a nova, com o M de pulso e o nome', async () => {
+    await render(
+      <AuthScreen title="Entrar">
+        <Text>formulário</Text>
+      </AuthScreen>,
+    );
+
+    expect(screen.getByTestId('logo-move')).toBeOnTheScreen();
+  });
+
   it('Apple e Google têm o logo de cada um no botão', async () => {
     await render(<SocialButtons />);
 
     const opcoes = { includeHiddenElements: true };
-    expect(screen.getByRole('button', { name: 'Continuar com Apple' })).toBeOnTheScreen();
+    expect(
+      screen.getByRole('button', { name: 'Continuar com Apple' }),
+    ).toBeOnTheScreen();
     expect(screen.getByTestId('icone-logo-apple', opcoes)).toBeOnTheScreen();
     expect(screen.getByTestId('icone-logo-google', opcoes)).toBeOnTheScreen();
   });
@@ -49,9 +61,11 @@ describe('ajustes em lista agrupada', () => {
   it('mostra a conta com o e-mail e a aparência automática', async () => {
     await renderScreen(<Ajustes />);
 
-    expect(screen.getByLabelText('E-mail, pedro@exemplo.com')).toBeOnTheScreen();
     expect(
-      screen.getByLabelText('Aparência, Automática, segue o iPhone'),
+      screen.getByLabelText('E-mail, pedro@exemplo.com'),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByRole('button', { name: 'Automático' }),
     ).toBeOnTheScreen();
   });
 

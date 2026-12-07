@@ -27,3 +27,22 @@ Direção visual: estilo Apple (fundo cinza-claro, cards brancos arredondados, a
 - [x] **D08** · [MOB] Progresso e conquistas · `feature/design-progress` · https://trello.com/c/Op4JUnop · depende: D04
 - [x] **D09** · [MOB] Login e Ajustes · `feature/design-auth-settings` · https://trello.com/c/syvwRNMq · depende: D02
 - [x] **D10** · [MOB] Polimento e acessibilidade · `feature/design-polish` · https://trello.com/c/Ae9yVBB8 · depende: D04 a D09
+
+## Sprint 7 · Melhorias antes do lançamento
+
+A busca de alimentos vem em três fatias, cada uma útil sozinha: repetir refeição (P01), catálogo no backend (B14, fila do backend) e buscar alimento no app (P03).
+
+- [x] **P01** · [MOB] Repetir refeição · `feature/repeat-meal` · https://trello.com/c/JBBUqLXr · depende: D06
+- [x] **P02** · [MOB] Carga da última vez e descanso no treino · `feature/workout-last-load` · https://trello.com/c/WGWlaUSN · depende: D05
+- [ ] **M11** · [MOB][INFRA] Atualizações sem passar pela revisão (expo-updates) · `feature/ota-updates` · https://trello.com/c/bipuEjzD · depende: —. Código pronto; precisa entrar antes do primeiro build de produção (M10). Aceite humano: `eas update` chegando no app do TestFlight.
+- [ ] **P03** · [MOB] Buscar alimento e informar os gramas · `feature/food-search` · https://trello.com/c/0QQLf5wN · depende: P01 e B14
+- [x] **P05** · [MOB] Exportar meus dados (LGPD) · `feature/export-data` · https://trello.com/c/DNHbYsQL · depende: D09
+- [x] **P04** · [MOB] Lembretes locais de treino e peso · `feature/reminders` (horário escolhido em `feature/reminder-time`) · https://trello.com/c/Lj1bcvYR · depende: D09. Pacote nativo novo: entra antes do build de produção.
+
+## Sprint 8 · Ritmo (nova identidade)
+
+Design aprovado: https://claude.ai/artifact/42qqU3muoJxeNxNdqwz5se
+
+- [x] **R01** · [MOB] Base do Ritmo: cores, fontes, logo e ícone · `feature/ritmo-tokens` · depende: —
+- [x] **R02** · [MOB] Componentes Ritmo e barra de abas flutuante · `feature/ritmo-components` · depende: R01
+- [x] **R03** · [MOB] Telas no Ritmo (Hoje, Plano, Treino, Dieta, Peso, Progresso, Entrar, Ajustes) · `feature/ritmo-<tela>` · depende: R02

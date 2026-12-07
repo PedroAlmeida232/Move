@@ -8,3 +8,8 @@ export function shortDate(day: string): string {
   const [, month, date] = day.split('-');
   return `${date}/${month}`;
 }
+
+/** Inteiro em português, com ponto nos milhares: 1240 → "1.240". */
+export function formatInt(value: number): string {
+  return String(Math.round(value)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
