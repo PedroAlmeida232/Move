@@ -36,16 +36,21 @@ beforeEach(() => {
 });
 afterEach(() => jest.useRealTimers());
 
-async function abrirFolha() {
+async function abrir() {
   const user = userEvent.setup();
   await renderScreen(<Dieta />);
-  await screen.findByText('Faltam 2.000 kcal');
+  await screen.findByText(/^Faltam/);
+  return user;
+}
+
+async function abrirFolha() {
+  const user = await abrir();
   await user.press(screen.getByRole('button', { name: 'Adicionar refeição' }));
   return user;
 }
 
-describe('repetir refeição', () => {
-  it('a folha mostra as refeições recentes, sem repetidas, das mais novas para as mais antigas', async () => {
+describe('repetir com um toque', () => {
+  it('as recentes aparecem na tela, sem repetidas, das mais novas para as mais antigas', async () => {
     mocks.history.mockResolvedValue({
       goals,
       meals: [
@@ -54,26 +59,30 @@ describe('repetir refeição', () => {
         refeicao('2026-11-19', 'almoço', 700),
       ],
     });
-    await abrirFolha();
+    await abrir();
 
+    expect(
+      screen.getByRole('header', { name: 'Repetir com um toque' }),
+    ).toBeOnTheScreen();
     const recentes = await screen.findByLabelText('Refeições recentes');
-    const linhas = within(recentes).getAllByRole('button');
-    expect(linhas.map((l) => l.props.accessibilityLabel)).toEqual([
-      'almoço, 700 kcal',
-      'Café da manhã, 350 kcal',
+    const botoes = within(recentes).getAllByRole('button');
+    expect(botoes.map((b) => b.props.accessibilityLabel)).toEqual([
+      'Repetir almoço, 700 kcal',
+      'Repetir Café da manhã, 350 kcal',
     ]);
+    expect(within(recentes).getByText('almoço · 700')).toBeOnTheScreen();
   });
 
-  it('um toque registra a refeição para hoje com os mesmos valores e fecha a folha', async () => {
+  it('um toque registra a refeição para hoje com os mesmos valores', async () => {
     mocks.history.mockResolvedValue({
       goals,
       meals: [refeicao('2026-11-19', 'Almoço', 700)],
     });
     mocks.post.mockImplementation(async (meal) => ({ id: 'novo', ...meal }));
-    const user = await abrirFolha();
+    const user = await abrir();
 
     await user.press(
-      await screen.findByRole('button', { name: 'Almoço, 700 kcal' }),
+      await screen.findByRole('button', { name: 'Repetir Almoço, 700 kcal' }),
     );
 
     expect(mocks.post).toHaveBeenCalledWith({
@@ -85,38 +94,36 @@ describe('repetir refeição', () => {
       fat: 10,
     });
     expect(await screen.findByText('Faltam 1.300 kcal')).toBeOnTheScreen();
-    expect(screen.queryByLabelText('Nome')).not.toBeOnTheScreen();
   });
 
-  it('se repetir falhar, avisa e a folha continua aberta', async () => {
+  it('se repetir falhar, avisa na tela', async () => {
     mocks.history.mockResolvedValue({
       goals,
       meals: [refeicao('2026-11-19', 'Almoço', 700)],
     });
     mocks.post.mockRejectedValue(new Error('rede'));
-    const user = await abrirFolha();
+    const user = await abrir();
 
     await user.press(
-      await screen.findByRole('button', { name: 'Almoço, 700 kcal' }),
+      await screen.findByRole('button', { name: 'Repetir Almoço, 700 kcal' }),
     );
 
     expect(
       await screen.findByText(
-        'Não foi possível salvar a refeição. Tente de novo.',
+        'Não foi possível repetir a refeição. Tente de novo.',
       ),
     ).toBeOnTheScreen();
-    expect(screen.getByLabelText('Nome')).toBeOnTheScreen();
+    expect(screen.getByText('Faltam 2.000 kcal')).toBeOnTheScreen();
   });
 
   it('sem histórico, não há a seção de recentes', async () => {
     mocks.history.mockResolvedValue({ goals, meals: [] });
-    await abrirFolha();
+    await abrir();
 
-    expect(screen.getByLabelText('Nome')).toBeOnTheScreen();
     expect(screen.queryByLabelText('Refeições recentes')).not.toBeOnTheScreen();
   });
 
-  it('se o histórico falhar, o formulário funciona do mesmo jeito', async () => {
+  it('se o histórico falhar, a tela e o formulário funcionam do mesmo jeito', async () => {
     mocks.history.mockRejectedValue(new Error('rede'));
     await abrirFolha();
 
@@ -124,7 +131,7 @@ describe('repetir refeição', () => {
     expect(screen.queryByLabelText('Refeições recentes')).not.toBeOnTheScreen();
   });
 
-  it('uma refeição nova entra nas recentes na próxima vez', async () => {
+  it('uma refeição nova entra nas recentes', async () => {
     mocks.history.mockResolvedValue({ goals, meals: [] });
     mocks.post.mockImplementation(async (meal) => ({ id: 'novo', ...meal }));
     const user = await abrirFolha();
@@ -134,11 +141,8 @@ describe('repetir refeição', () => {
     await user.press(screen.getByRole('button', { name: 'Salvar refeição' }));
     await screen.findByText('Faltam 1.500 kcal');
 
-    await user.press(
-      screen.getByRole('button', { name: 'Adicionar refeição' }),
-    );
     expect(
-      screen.getByRole('button', { name: 'Jantar, 500 kcal' }),
+      screen.getByRole('button', { name: 'Repetir Jantar, 500 kcal' }),
     ).toBeOnTheScreen();
   });
 });

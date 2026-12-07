@@ -7,6 +7,7 @@ import { renderScreen } from '../test-utils/renderScreen';
 
 jest.mock('../src/features/meal/api', () => ({
   getMeals: jest.fn(),
+  getMealHistory: jest.fn(() => new Promise(() => {})),
   postMeal: jest.fn(),
 }));
 
@@ -97,6 +98,28 @@ describe('Dieta: resumo do dia', () => {
     expect(
       await screen.findByLabelText('Almoço, 35 g de proteína, 500 kcal'),
     ).toBeOnTheScreen();
+  });
+
+  it('a data fica no topo e os macros em três colunas, com o nome curto', async () => {
+    mockGetMeals.mockResolvedValue(dia());
+    await renderScreen(<Dieta />);
+
+    await screen.findByText('Almoço');
+    expect(screen.getByText('Sexta · 20 nov')).toBeOnTheScreen();
+    expect(screen.getByText('Carbo')).toBeOnTheScreen();
+    expect(screen.getByText('Gordura')).toBeOnTheScreen();
+    expect(screen.getByTestId('macros')).toHaveStyle({ flexDirection: 'row' });
+  });
+
+  it('a lista vem antes do botão de adicionar', async () => {
+    mockGetMeals.mockResolvedValue(dia());
+    await renderScreen(<Dieta />);
+
+    await screen.findByText('Almoço');
+    const ordem = screen
+      .getAllByText(/^(Refeições de hoje|Adicionar refeição)$/)
+      .map((t) => t.props.children);
+    expect(ordem).toEqual(['Refeições de hoje', 'Adicionar refeição']);
   });
 
   it('carregando, mostra o esqueleto', async () => {
