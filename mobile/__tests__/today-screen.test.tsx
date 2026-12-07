@@ -6,6 +6,7 @@ import { getAchievements } from '../src/features/progress/api';
 import { getWeights } from '../src/features/weight/api';
 import { getPlan, getWorkouts } from '../src/features/workout/api';
 import { useDisplayName } from '../src/lib/auth';
+import { themes } from '../src/lib/theme';
 import { fakeToday } from '../test-utils/fakeToday';
 import { renderScreen } from '../test-utils/renderScreen';
 
@@ -51,7 +52,9 @@ function treino(dia: string) {
     id: dia,
     performedAt: `${dia}T15:00:00.000Z`,
     finished: true,
-    sets: [{ exerciseId: 'e1', setNumber: 1, kg: null, reps: null, done: true }],
+    sets: [
+      { exerciseId: 'e1', setNumber: 1, kg: null, reps: null, done: true },
+    ],
   };
 }
 
@@ -106,7 +109,44 @@ describe('tela Hoje', () => {
     expect(
       await screen.findByRole('progressbar', { name: 'Missões do dia' }),
     ).toHaveAccessibilityValue({ now: 67 });
-    expect(screen.getByText('2 de 3')).toBeOnTheScreen();
+    expect(screen.getByText('2/3')).toBeOnTheScreen();
+  });
+
+  it('o card do treino de hoje é o bloco azul da tela', async () => {
+    dados();
+    await renderScreen(<Hoje />);
+
+    await screen.findByText('Costas e postura');
+    expect(screen.getByTestId('card-treino')).toHaveStyle({
+      backgroundColor: themes.light.action,
+    });
+  });
+
+  it('o resumo mostra calorias e peso de hoje em blocos', async () => {
+    dados({
+      meals: [
+        refeicao(1, 30),
+        refeicao(2, 30),
+        refeicao(3, 30),
+        refeicao(4, 30),
+      ],
+    });
+    mocks.weights.mockResolvedValue([
+      { date: '2026-11-20', kg: 81.2, waistCm: null },
+    ]);
+    await renderScreen(<Hoje />);
+
+    expect(
+      await screen.findByLabelText('Calorias: 1.200 de 2.000 kcal'),
+    ).toBeOnTheScreen();
+    expect(screen.getByLabelText('Peso: 81,2 kg')).toBeOnTheScreen();
+  });
+
+  it('sem peso registrado, o bloco convida a registrar', async () => {
+    dados();
+    await renderScreen(<Hoje />);
+
+    expect(await screen.findByLabelText('Peso: registrar')).toBeOnTheScreen();
   });
 
   it('lista as missões do dia marcando as feitas', async () => {
@@ -128,9 +168,7 @@ describe('tela Hoje', () => {
     dados({ sessions: [treino('2026-11-26'), treino('2026-11-25')] });
     await renderScreen(<Hoje />);
 
-    expect(
-      await screen.findByLabelText('Sequência: 2 dias'),
-    ).toBeOnTheScreen();
+    expect(await screen.findByLabelText('Sequência: 2 dias')).toBeOnTheScreen();
   });
 
   it('o card do treino de hoje mostra o nome e abre os exercícios em Começar treino', async () => {
@@ -150,6 +188,7 @@ describe('tela Hoje', () => {
     ).toBeOnTheScreen();
   });
 
+  // A API guarda o nome do exercício na série; o histórico chega com o nome no exerciseId.
   it('no treino, mostra a carga da última vez vinda do histórico', async () => {
     dados({
       sessions: [
@@ -157,7 +196,15 @@ describe('tela Hoje', () => {
           id: 's1',
           performedAt: '2026-11-20T15:00:00.000Z',
           finished: true,
-          sets: [{ exerciseId: 'e1', setNumber: 1, kg: 14, reps: 10, done: true }],
+          sets: [
+            {
+              exerciseId: 'Serrote',
+              setNumber: 1,
+              kg: 14,
+              reps: 10,
+              done: true,
+            },
+          ],
         },
       ],
     });
@@ -175,7 +222,9 @@ describe('tela Hoje', () => {
     dados({ sessions: [treino('2026-11-27')] });
     await renderScreen(<Hoje />);
 
-    expect(await screen.findByText('Treino de hoje concluído')).toBeOnTheScreen();
+    expect(
+      await screen.findByText('Treino de hoje concluído'),
+    ).toBeOnTheScreen();
   });
 
   it('sem treino hoje, mostra o estado vazio de descanso', async () => {
@@ -194,7 +243,8 @@ describe('tela Hoje', () => {
   it('carregando, mostra os blocos de esqueleto', async () => {
     const { name, ...api } = mocks;
     name.mockReturnValue(null);
-    for (const m of Object.values(api)) m.mockReturnValue(new Promise(() => {}));
+    for (const m of Object.values(api))
+      m.mockReturnValue(new Promise(() => {}));
     await renderScreen(<Hoje />);
 
     expect(
@@ -210,9 +260,9 @@ describe('tela Hoje', () => {
     const user = userEvent.setup();
     await renderScreen(<Hoje />);
 
-    expect(
-      await screen.findByRole('alert'),
-    ).toHaveTextContent('Não foi possível carregar o treino. Verifique sua conexão.');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Não foi possível carregar o treino. Verifique sua conexão.',
+    );
 
     await user.press(screen.getByRole('button', { name: 'Tentar de novo' }));
 

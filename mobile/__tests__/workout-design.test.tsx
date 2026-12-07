@@ -56,10 +56,26 @@ describe('treino do dia', () => {
     ).toHaveAccessibilityValue({ now: 25 });
     expect(Haptics.selectionAsync).toHaveBeenCalledTimes(1);
   });
-
 });
 
 describe('tela Plano', () => {
+  it('a semana mostra a data de cada dia, marca hoje e os dias com treino', async () => {
+    (getPlan as jest.Mock).mockResolvedValue(plano);
+    await renderScreen(<Plano />);
+    await screen.findByText('Costas e postura');
+
+    expect(
+      screen.getByRole('button', { name: 'Sex, dia 27, hoje, com treino' }),
+    ).toBeSelected();
+    expect(
+      screen.getByRole('button', { name: 'Seg, dia 23' }),
+    ).not.toBeSelected();
+    expect(
+      screen.getByRole('button', { name: 'Dom, dia 29' }),
+    ).toBeOnTheScreen();
+    expect(screen.getByTestId('dia-27')).toHaveTextContent('Sex27');
+  });
+
   it('os exercícios do dia aparecem como linhas de lista', async () => {
     (getPlan as jest.Mock).mockResolvedValue(plano);
     await renderScreen(<Plano />);
@@ -76,7 +92,7 @@ describe('tela Plano', () => {
     await renderScreen(<Plano />);
     await screen.findByText('Costas e postura');
 
-    await user.press(screen.getByRole('button', { name: 'Seg' }));
+    await user.press(screen.getByRole('button', { name: /^Seg,/ }));
 
     expect(screen.getByText('Dia de descanso')).toBeOnTheScreen();
   });

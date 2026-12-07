@@ -1,7 +1,7 @@
 import { getAuth, onAuthStateChanged } from '@react-native-firebase/auth';
 import { userEvent } from '@testing-library/react-native';
 import * as Haptics from 'expo-haptics';
-import { act, renderRouter, screen } from 'expo-router/testing-library';
+import { act, renderRouter, screen, within } from 'expo-router/testing-library';
 
 import NotFound from '../app/+not-found';
 import RootLayout from '../app/_layout';
@@ -99,19 +99,44 @@ describe('abas', () => {
     await abrir('/plano');
     expect(screen.getByRole('button', { name: 'Plano' })).toBeSelected();
     expect(screen.getByRole('button', { name: 'Hoje' })).not.toBeSelected();
-    expect(screen.getByTestId('icone-barbell', { includeHiddenElements: true })).toBeOnTheScreen();
-    expect(screen.getByTestId('icone-today-outline', { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(
+      screen.getByTestId('icone-barbell', { includeHiddenElements: true }),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByTestId('icone-today-outline', {
+        includeHiddenElements: true,
+      }),
+    ).toBeOnTheScreen();
   });
 
   it('cada aba tem ícone de contorno quando inativa e preenchido quando ativa', () => {
-    expect(Object.keys(TAB_ICONS).sort()).toEqual(
-      ['dieta', 'index', 'peso', 'plano', 'progresso'],
-    );
+    expect(Object.keys(TAB_ICONS).sort()).toEqual([
+      'dieta',
+      'index',
+      'peso',
+      'plano',
+      'progresso',
+    ]);
     for (const route of Object.keys(TAB_ICONS)) {
       const ativo = tabIcon(route, true);
       const inativo = tabIcon(route, false);
       expect(inativo).toBe(`${ativo}-outline`);
     }
+  });
+
+  it('a aba ativa mostra o nome escrito; as outras, só o ícone', async () => {
+    await abrir('/peso');
+    const barra = screen.getByTestId('barra-de-abas');
+
+    expect(within(barra).getByText('Peso')).toBeOnTheScreen();
+    expect(within(barra).queryByText('Hoje')).not.toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Hoje' })).toBeOnTheScreen();
+  });
+
+  it('a barra de abas flutua em vidro', async () => {
+    await abrir('/');
+
+    expect(screen.getByTestId('barra-de-abas')).toBeOnTheScreen();
   });
 
   it('trocar de aba vibra de leve e abre a tela', async () => {

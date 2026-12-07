@@ -69,7 +69,8 @@ export function goalPct(value: number, goal: number): number {
   return goal > 0 ? Math.min(100, Math.round((value / goal) * 100)) : 0;
 }
 
-const nameKey = (name: string) => name.trim().replace(/\s+/g, ' ').toLowerCase();
+const nameKey = (name: string) =>
+  name.trim().replace(/\s+/g, ' ').toLowerCase();
 
 /**
  * Refeições para repetir: sem repetidas pelo nome (maiúsculas e espaços não importam),
@@ -79,7 +80,10 @@ export function recentMeals(
   meals: (MealInput & { date: string })[],
   limit = 8,
 ): MealInput[] {
-  const latest = new Map<string, { meal: MealInput & { date: string }; order: number }>();
+  const latest = new Map<
+    string,
+    { meal: MealInput & { date: string }; order: number }
+  >();
   meals.forEach((meal, order) => {
     const key = nameKey(meal.name);
     const seen = latest.get(key);

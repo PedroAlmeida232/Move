@@ -2,7 +2,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { shortDate } from '../../src/domain/format';
+import { formatInt, shortDate } from '../../src/domain/format';
 import { dayKey } from '../../src/domain/streak';
 import { ACHIEVEMENTS } from '../../src/features/progress/achievements';
 import {
@@ -10,12 +10,20 @@ import {
   useProgress,
   type ProgressData,
 } from '../../src/features/progress/useProgress';
-import { fonts, radius, space, type, useTheme } from '../../src/lib/theme';
+import {
+  fonts,
+  labelType,
+  numberType,
+  radius,
+  space,
+  type,
+  useTheme,
+} from '../../src/lib/theme';
 import { deviceTimeZone, todayKey } from '../../src/lib/time';
 import { Card } from '../../src/lib/ui/Card';
 import { ErrorState } from '../../src/lib/ui/ErrorState';
 import { Icon } from '../../src/lib/ui/Icon';
-import { ProgressRing } from '../../src/lib/ui/ProgressRing';
+import { PulseProgress } from '../../src/lib/ui/PulseProgress';
 import { Screen } from '../../src/lib/ui/Screen';
 import { SettingsButton } from '../../src/lib/ui/SettingsButton';
 import { Skeleton } from '../../src/lib/ui/Skeleton';
@@ -76,26 +84,30 @@ function Content({ data, today }: { data: ProgressData; today: string }) {
 
   return (
     <>
-      <Card>
-        <View style={styles.level}>
-          <ProgressRing label="Progresso do nível" value={level.pct}>
-            <Text style={[styles.ringValue, { color: theme.ink }]}>
-              {level.pct}%
+      <View style={styles.level}>
+        <View style={styles.levelHead}>
+          <View>
+            <Text style={[labelType, { color: theme.blue }]}>
+              Nível {level.index + 1}
             </Text>
-          </ProgressRing>
-          <View style={styles.levelTexts}>
-            <Text style={[styles.levelName, { color: theme.ink }]}>
-              Nível {level.index + 1} · {level.name}
-            </Text>
-            <Text style={[styles.xp, { color: theme.blue }]}>{xp} XP</Text>
-            <Text style={[styles.callout, { color: theme.muted }]}>
-              {level.next
-                ? `Faltam ${level.xpToNext} XP para ${level.next.name}`
-                : 'Nível máximo'}
+            <Text
+              accessibilityRole="header"
+              style={[styles.levelName, { color: theme.ink }]}
+            >
+              {level.name}
             </Text>
           </View>
+          <Text style={[styles.xp, { color: theme.blue }]}>
+            {formatInt(xp)} XP
+          </Text>
         </View>
-      </Card>
+        <PulseProgress label="Progresso do nível" value={level.pct} />
+        <Text style={[styles.callout, { color: theme.muted }]}>
+          {level.next
+            ? `Faltam ${formatInt(level.xpToNext)} XP para ${level.next.name}`
+            : 'Nível máximo'}
+        </Text>
+      </View>
 
       <Card>
         <View style={styles.stats}>
@@ -136,12 +148,18 @@ function Content({ data, today }: { data: ProgressData; today: string }) {
                 color={at ? theme.blue : theme.muted}
               />
               <Text
-                style={[styles.tileName, { color: at ? theme.ink : theme.muted }]}
+                style={[
+                  styles.tileName,
+                  { color: at ? theme.ink : theme.muted },
+                ]}
               >
                 {a.name}
               </Text>
               <Text
-                style={[styles.caption, { color: at ? theme.blue : theme.muted }]}
+                style={[
+                  styles.caption,
+                  { color: at ? theme.blue : theme.muted },
+                ]}
               >
                 {at ? status : a.description}
               </Text>
@@ -154,14 +172,17 @@ function Content({ data, today }: { data: ProgressData; today: string }) {
 }
 
 const styles = StyleSheet.create({
-  level: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
-  levelTexts: { flex: 1, gap: space.xs },
-  ringValue: { fontFamily: fonts.native, ...type.title },
-  levelName: { fontFamily: fonts.native, ...type.headline },
-  xp: { fontFamily: fonts.native, ...type.title },
-  callout: { fontFamily: fonts.native, ...type.callout },
+  level: { gap: space.sm },
+  levelHead: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+  },
+  levelName: { ...numberType.l, fontFamily: fonts.displayItalic },
+  xp: { ...type.title },
+  callout: { ...type.callout },
   stats: { flexDirection: 'row', gap: space.md },
-  section: { fontFamily: fonts.native, ...type.title },
+  section: { ...type.title },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
   tile: {
     width: '47%',
@@ -170,6 +191,6 @@ const styles = StyleSheet.create({
     padding: space.lg,
     gap: space.xs,
   },
-  tileName: { fontFamily: fonts.native, ...type.headline },
-  caption: { fontFamily: fonts.native, ...type.caption },
+  tileName: { ...type.headline },
+  caption: { ...type.caption },
 });

@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { fonts, radius, space, touchTarget, type, useTheme } from '../theme';
+import { radius, space, touchTarget, type, useTheme } from '../theme';
 import { Icon, type IconName } from './Icon';
 
 const TRACK = { width: 51, height: 31 };
@@ -37,7 +37,9 @@ export function SwitchRow({
       <View style={styles.texts}>
         <Text style={[styles.title, { color: theme.ink }]}>{title}</Text>
         {subtitle ? (
-          <Text style={[styles.support, { color: theme.muted }]}>{subtitle}</Text>
+          <Text style={[styles.support, { color: theme.muted }]}>
+            {subtitle}
+          </Text>
         ) : null}
       </View>
       <View
@@ -64,8 +66,8 @@ const styles = StyleSheet.create({
     gap: space.md,
   },
   texts: { flex: 1, gap: space.xs / 2 },
-  title: { fontFamily: fonts.native, ...type.body },
-  support: { fontFamily: fonts.native, ...type.caption },
+  title: { ...type.body },
+  support: { ...type.caption },
   track: {
     width: TRACK.width,
     height: TRACK.height,

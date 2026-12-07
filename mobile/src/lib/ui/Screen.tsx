@@ -1,8 +1,15 @@
 import { type ReactNode } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { fonts, space, type, useTheme } from '../theme';
+import { space, type, useTheme } from '../theme';
+import { FLOATING_TAB_SPACE } from './FloatingTabBar';
 
 export function Screen({
   title,
@@ -31,7 +38,7 @@ export function Screen({
         styles.content,
         {
           paddingTop: insets.top + space.lg,
-          paddingBottom: insets.bottom + space.xxl,
+          paddingBottom: insets.bottom + FLOATING_TAB_SPACE,
           paddingLeft: insets.left + space.lg,
           paddingRight: insets.right + space.lg,
         },
@@ -70,5 +77,5 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: space.md,
   },
-  title: { flexShrink: 1, fontFamily: fonts.native, ...type.largeTitle },
+  title: { flexShrink: 1, ...type.largeTitle },
 });

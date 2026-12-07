@@ -1,6 +1,9 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
 
-import { fonts, radius, space, touchTarget, type, useTheme } from '../theme';
+import { radius, space, type, useTheme } from '../theme';
+
+// Ritmo: botão alto, fácil de acertar com o dedo suado no meio da série.
+const BUTTON_HEIGHT = 56;
 
 export function Button({
   title,
@@ -9,10 +12,14 @@ export function Button({
   loading = false,
   disabled = false,
   danger = false,
+  label,
 }: {
   title: string;
+  /** Nome para o leitor de tela quando o texto visível é abreviado. */
+  label?: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'text';
+  /** inverse: branco com texto azul, sobre um bloco azul. */
+  variant?: 'primary' | 'secondary' | 'text' | 'inverse';
   loading?: boolean;
   disabled?: boolean;
   /** Ação destrutiva (ex.: excluir a conta): vermelho no lugar do azul. */
@@ -25,13 +32,20 @@ export function Button({
       color: theme.onBlue,
       backgroundColor: danger ? theme.dangerAction : theme.action,
     },
-    secondary: { color: danger ? theme.danger : theme.ink, backgroundColor: theme.fill },
-    text: { color: danger ? theme.danger : theme.blue, backgroundColor: undefined },
+    secondary: {
+      color: danger ? theme.danger : theme.ink,
+      backgroundColor: theme.fill,
+    },
+    text: {
+      color: danger ? theme.danger : theme.blue,
+      backgroundColor: undefined,
+    },
+    inverse: { color: theme.action, backgroundColor: theme.onBlue },
   }[variant];
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={title}
+      accessibilityLabel={label ?? title}
       accessibilityState={{ disabled: blocked, busy: loading }}
       disabled={blocked}
       onPress={onPress}
@@ -48,12 +62,12 @@ export function Button({
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: touchTarget,
+    minHeight: BUTTON_HEIGHT,
     paddingVertical: space.md,
     paddingHorizontal: space.lg,
-    borderRadius: radius.md,
+    borderRadius: radius.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  title: { fontFamily: fonts.native, ...type.headline, textAlign: 'center' },
+  title: { ...type.headline, textAlign: 'center' },
 });

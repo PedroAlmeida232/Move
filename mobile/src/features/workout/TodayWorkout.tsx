@@ -11,7 +11,7 @@ import {
 } from '../../domain/workout';
 import { formatNumber } from '../../domain/format';
 import {
-  fonts,
+  numberType,
   radius,
   space,
   touchTarget,
@@ -35,7 +35,7 @@ export function TodayWorkout({
   lastLoads = {},
 }: {
   day: PlanDay;
-  /** Carga da última vez por exercício (do histórico). */
+  /** Carga da última vez por nome do exercício (a API guarda o nome em cada série). */
   lastLoads?: Record<string, LastLoad>;
   /** Chamado depois que o treino foi salvo na API. */
   onFinished?: (workout: WorkoutInput) => void;
@@ -48,7 +48,13 @@ export function TodayWorkout({
   // Muda a cada série marcada, para o cronômetro recomeçar do zero.
   const [rest, setRest] = useState(0);
   const endRest = useCallback(() => setRest(0), []);
+  // O descanso aparece no card do exercício da série que acabou de ser marcada.
+  const [restAt, setRestAt] = useState(0);
   const progress = workoutProgress(exercises);
+  // A série da vez: a primeira ainda não feita, na ordem do treino.
+  const currentEi = exercises.findIndex((e) => e.sets.some((s) => !s.done));
+  const isCurrent = (ei: number, i: number) =>
+    ei === currentEi && exercises[ei].sets.findIndex((s) => !s.done) === i;
 
   function update(
     exerciseId: string,
@@ -77,7 +83,10 @@ export function TodayWorkout({
       sets: setsToPayload(exercises),
     };
     try {
-      await postWorkout(workout);
+      await postWorkout(
+        workout,
+        Object.fromEntries(day.exercises.map((e) => [e.id, e.name])),
+      );
     } catch {
       setSave('error');
       return;
@@ -104,64 +113,82 @@ export function TodayWorkout({
             <Text style={[styles.caption, { color: theme.muted }]}>
               {exercise.sets} × {exercise.reps}
             </Text>
-            {lastLoads[exercise.id] ? (
+            {lastLoads[exercise.name] ? (
               <Text style={[styles.caption, { color: theme.blue }]}>
-                Da última vez: {formatLastLoad(lastLoads[exercise.id])}
+                Da última vez: {formatLastLoad(lastLoads[exercise.name])}
               </Text>
             ) : null}
           </View>
-          {exercises[ei].sets.map((set, i) => (
-            <View key={i} style={styles.setRow}>
-              <Text style={[styles.setNumber, { color: theme.muted }]}>
-                {i + 1}
-              </Text>
-              <TextInput
-                accessibilityLabel={`Carga da série ${i + 1} de ${exercise.name}`}
-                placeholder={
-                  lastLoads[exercise.id]
-                    ? formatNumber(lastLoads[exercise.id].kg)
-                    : 'kg'
-                }
-                placeholderTextColor={theme.muted}
-                keyboardType="decimal-pad"
-                value={set.kg}
-                editable={save !== 'saved'}
-                onChangeText={(kg) => update(exercise.id, i, { kg })}
+          {exercises[ei].sets.map((set, i) => {
+            const current = save !== 'saved' && isCurrent(ei, i);
+            return (
+              <View
+                key={i}
+                testID={`serie-${exercise.id}-${i}`}
+                accessibilityState={{ selected: current }}
                 style={[
-                  styles.input,
-                  { backgroundColor: theme.fill, color: theme.ink },
+                  styles.setRow,
+                  current && { backgroundColor: theme.tint },
                 ]}
-              />
-              <TextInput
-                accessibilityLabel={`Repetições da série ${i + 1} de ${exercise.name}`}
-                placeholder={exercise.reps}
-                placeholderTextColor={theme.muted}
-                keyboardType="number-pad"
-                value={set.reps}
-                editable={save !== 'saved'}
-                onChangeText={(reps) => update(exercise.id, i, { reps })}
-                style={[
-                  styles.input,
-                  { backgroundColor: theme.fill, color: theme.ink },
-                ]}
-              />
-              <SetCheck
-                label={`Concluir série ${i + 1} de ${exercise.name}`}
-                checked={set.done}
-                disabled={save === 'saved'}
-                onToggle={() => {
-                  update(exercise.id, i, { done: !set.done });
-                  if (!set.done) setRest((n) => n + 1);
-                }}
-              />
-            </View>
-          ))}
+              >
+                <Text
+                  style={[
+                    styles.setNumber,
+                    { color: current ? theme.blue : theme.muted },
+                  ]}
+                >
+                  {i + 1}
+                </Text>
+                <TextInput
+                  accessibilityLabel={`Carga da série ${i + 1} de ${exercise.name}`}
+                  placeholder={
+                    lastLoads[exercise.name]
+                      ? formatNumber(lastLoads[exercise.name].kg)
+                      : 'kg'
+                  }
+                  placeholderTextColor={theme.muted}
+                  keyboardType="decimal-pad"
+                  value={set.kg}
+                  editable={save !== 'saved'}
+                  onChangeText={(kg) => update(exercise.id, i, { kg })}
+                  style={[
+                    styles.input,
+                    { backgroundColor: theme.fill, color: theme.ink },
+                  ]}
+                />
+                <TextInput
+                  accessibilityLabel={`Repetições da série ${i + 1} de ${exercise.name}`}
+                  placeholder={exercise.reps}
+                  placeholderTextColor={theme.muted}
+                  keyboardType="number-pad"
+                  value={set.reps}
+                  editable={save !== 'saved'}
+                  onChangeText={(reps) => update(exercise.id, i, { reps })}
+                  style={[
+                    styles.input,
+                    { backgroundColor: theme.fill, color: theme.ink },
+                  ]}
+                />
+                <SetCheck
+                  label={`Concluir série ${i + 1} de ${exercise.name}`}
+                  checked={set.done}
+                  disabled={save === 'saved'}
+                  onToggle={() => {
+                    update(exercise.id, i, { done: !set.done });
+                    if (!set.done) {
+                      setRestAt(ei);
+                      setRest((n) => n + 1);
+                    }
+                  }}
+                />
+              </View>
+            );
+          })}
+          {rest > 0 && restAt === ei && save !== 'saved' ? (
+            <RestTimer key={rest} onDone={endRest} />
+          ) : null}
         </Card>
       ))}
-
-      {rest > 0 && save !== 'saved' ? (
-        <RestTimer key={rest} onDone={endRest} />
-      ) : null}
 
       {save === 'error' ? (
         <ErrorText>Não foi possível salvar o treino. Tente de novo.</ErrorText>
@@ -188,22 +215,27 @@ export function TodayWorkout({
 const styles = StyleSheet.create({
   stack: { gap: space.md },
   progress: { gap: space.xs },
-  caption: { fontFamily: fonts.native, ...type.caption },
-  exercise: { fontFamily: fonts.native, ...type.headline },
-  setRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  caption: { ...type.caption },
+  exercise: { ...type.headline },
+  setRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    padding: space.xs,
+    borderRadius: radius.md,
+  },
   setNumber: {
-    width: space.lg,
+    width: space.xl,
     textAlign: 'center',
-    fontFamily: fonts.native,
-    ...type.callout,
+    ...numberType.m,
   },
   input: {
     flex: 1,
+    minWidth: 0,
     minHeight: touchTarget,
     borderRadius: radius.md,
     paddingHorizontal: space.md,
-    fontFamily: fonts.native,
-    ...type.body,
+    ...type.headline,
   },
-  done: { fontFamily: fonts.native, ...type.title, textAlign: 'center' },
+  done: { ...type.title, textAlign: 'center' },
 });

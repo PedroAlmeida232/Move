@@ -2,7 +2,7 @@ import { screen, userEvent } from '@testing-library/react-native';
 
 import Peso from '../app/(tabs)/peso';
 import { getWeights, putWeight } from '../src/features/weight/api';
-import { themes } from '../src/lib/theme';
+import { fonts, themes } from '../src/lib/theme';
 import { fakeToday } from '../test-utils/fakeToday';
 import { renderScreen } from '../test-utils/renderScreen';
 
@@ -30,7 +30,9 @@ describe('Peso: resumo', () => {
     ]);
     await renderScreen(<Peso />);
 
-    expect(await screen.findByLabelText('Peso atual: 81,2 kg')).toBeOnTheScreen();
+    expect(
+      await screen.findByLabelText('Peso atual: 81,2 kg'),
+    ).toBeOnTheScreen();
     expect(
       screen.getByLabelText('Variação em 90 dias: −0,8 kg'),
     ).toBeOnTheScreen();
@@ -60,6 +62,16 @@ describe('Peso: resumo', () => {
   });
 });
 
+describe('Peso: número grande', () => {
+  it('o peso atual aparece em número grande, de relance', async () => {
+    mockGetWeights.mockResolvedValue([registro('2026-11-10', 81.2)]);
+    await renderScreen(<Peso />);
+
+    await screen.findByLabelText('Peso atual: 81,2 kg');
+    expect(screen.getByText('81,2')).toHaveStyle({ fontFamily: fonts.number });
+  });
+});
+
 describe('Peso: filtro do período', () => {
   it('abre em 90 dias e trocar o filtro muda o intervalo pedido', async () => {
     mockGetWeights.mockResolvedValue([registro('2026-11-10', 81.2)]);
@@ -72,7 +84,9 @@ describe('Peso: filtro do período', () => {
 
     await user.press(screen.getByRole('button', { name: '30 dias' }));
     expect(mockGetWeights).toHaveBeenLastCalledWith('2026-10-22', HOJE);
-    expect(await screen.findByLabelText(/Variação em 30 dias/)).toBeOnTheScreen();
+    expect(
+      await screen.findByLabelText(/Variação em 30 dias/),
+    ).toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: 'Tudo' }));
     expect(mockGetWeights).toHaveBeenLastCalledWith();
@@ -94,7 +108,9 @@ describe('Peso: registrar pela folha', () => {
     await user.press(screen.getByRole('button', { name: 'Salvar peso' }));
 
     expect(mockPutWeight).toHaveBeenCalledWith(HOJE, 80.4);
-    expect(await screen.findByLabelText('Peso atual: 80,4 kg')).toBeOnTheScreen();
+    expect(
+      await screen.findByLabelText('Peso atual: 80,4 kg'),
+    ).toBeOnTheScreen();
     expect(screen.queryByLabelText('Peso de hoje (kg)')).not.toBeOnTheScreen();
   });
 });

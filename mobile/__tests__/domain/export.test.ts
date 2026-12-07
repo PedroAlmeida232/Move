@@ -5,8 +5,25 @@ describe('exportPayload', () => {
     const dados = {
       email: 'pedro@exemplo.com',
       plan: { days: [] },
-      workouts: [{ id: 'w1', performedAt: '2026-11-20T15:00:00Z', finished: true, sets: [] }],
-      meals: [{ id: 'm1', date: '2026-11-20', name: 'Almoço', kcal: 500, protein: 30, carbs: 50, fat: 10 }],
+      workouts: [
+        {
+          id: 'w1',
+          performedAt: '2026-11-20T15:00:00Z',
+          finished: true,
+          sets: [],
+        },
+      ],
+      meals: [
+        {
+          id: 'm1',
+          date: '2026-11-20',
+          name: 'Almoço',
+          kcal: 500,
+          protein: 30,
+          carbs: 50,
+          fat: 10,
+        },
+      ],
       goals: { kcal: 2000, protein: 140, carbs: 200, fat: 60 },
       weights: [{ date: '2026-11-20', kg: 80, waistCm: null }],
       achievements: [{ code: 'first', unlockedAt: '2026-11-20T15:05:00Z' }],

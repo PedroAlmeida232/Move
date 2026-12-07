@@ -7,6 +7,7 @@ import {
   setsToPayload,
   weekdayOf,
   workoutProgress,
+  weekDates,
   type ExerciseSets,
 } from '../../src/domain/workout';
 
@@ -121,14 +122,23 @@ describe('restWeekdays', () => {
 });
 
 describe('lastLoads', () => {
-  const serie = (exerciseId: string, kg: number | null, reps: number | null, done = true) => ({
+  const serie = (
+    exerciseId: string,
+    kg: number | null,
+    reps: number | null,
+    done = true,
+  ) => ({
     exerciseId,
     setNumber: 1,
     kg,
     reps,
     done,
   });
-  const treino = (performedAt: string, sets: ReturnType<typeof serie>[], finished = true) => ({
+  const treino = (
+    performedAt: string,
+    sets: ReturnType<typeof serie>[],
+    finished = true,
+  ) => ({
     performedAt,
     finished,
     sets,
@@ -138,29 +148,52 @@ describe('lastLoads', () => {
     expect(
       lastLoads([
         treino('2026-11-10T12:00:00Z', [serie('e1', 20, 8)]),
-        treino('2026-11-17T12:00:00Z', [serie('e1', 12.5, 10), serie('e1', 15, 6)]),
+        treino('2026-11-17T12:00:00Z', [
+          serie('e1', 12.5, 10),
+          serie('e1', 15, 6),
+        ]),
       ]),
     ).toEqual({ e1: { kg: 15, reps: 6 } });
   });
 
   it('com a mesma carga, vale a série com mais repetições', () => {
     expect(
-      lastLoads([treino('2026-11-17T12:00:00Z', [serie('e1', 15, 6), serie('e1', 15, 9)])]),
+      lastLoads([
+        treino('2026-11-17T12:00:00Z', [
+          serie('e1', 15, 6),
+          serie('e1', 15, 9),
+        ]),
+      ]),
     ).toEqual({ e1: { kg: 15, reps: 9 } });
   });
 
   it('série mais leve depois da mais pesada não troca a escolhida', () => {
     expect(
-      lastLoads([treino('2026-11-17T12:00:00Z', [serie('e1', 20, 5), serie('e1', 15, 12)])]),
+      lastLoads([
+        treino('2026-11-17T12:00:00Z', [
+          serie('e1', 20, 5),
+          serie('e1', 15, 12),
+        ]),
+      ]),
     ).toEqual({ e1: { kg: 20, reps: 5 } });
   });
 
   it('repetições em branco contam como zero no desempate', () => {
     expect(
-      lastLoads([treino('2026-11-17T12:00:00Z', [serie('e1', 15, null), serie('e1', 15, 8)])]),
+      lastLoads([
+        treino('2026-11-17T12:00:00Z', [
+          serie('e1', 15, null),
+          serie('e1', 15, 8),
+        ]),
+      ]),
     ).toEqual({ e1: { kg: 15, reps: 8 } });
     expect(
-      lastLoads([treino('2026-11-17T12:00:00Z', [serie('e1', 15, 8), serie('e1', 15, null)])]),
+      lastLoads([
+        treino('2026-11-17T12:00:00Z', [
+          serie('e1', 15, 8),
+          serie('e1', 15, null),
+        ]),
+      ]),
     ).toEqual({ e1: { kg: 15, reps: 8 } });
   });
 
@@ -169,7 +202,10 @@ describe('lastLoads', () => {
       lastLoads([
         treino('2026-11-10T12:00:00Z', [serie('e1', 10, 10)]),
         treino('2026-11-18T12:00:00Z', [serie('e1', 30, 5)], false),
-        treino('2026-11-17T12:00:00Z', [serie('e1', null, 12), serie('e1', 40, 3, false)]),
+        treino('2026-11-17T12:00:00Z', [
+          serie('e1', null, 12),
+          serie('e1', 40, 3, false),
+        ]),
       ]),
     ).toEqual({ e1: { kg: 10, reps: 10 } });
   });
@@ -177,7 +213,10 @@ describe('lastLoads', () => {
   it('cada exercício olha o seu último treino', () => {
     expect(
       lastLoads([
-        treino('2026-11-10T12:00:00Z', [serie('e1', 10, 10), serie('e2', 50, 5)]),
+        treino('2026-11-10T12:00:00Z', [
+          serie('e1', 10, 10),
+          serie('e2', 50, 5),
+        ]),
         treino('2026-11-17T12:00:00Z', [serie('e1', 12, 10)]),
       ]),
     ).toEqual({ e1: { kg: 12, reps: 10 }, e2: { kg: 50, reps: 5 } });
@@ -201,5 +240,26 @@ describe('formatClock', () => {
     expect(formatClock(59)).toBe('0:59');
     expect(formatClock(0)).toBe('0:00');
     expect(formatClock(605)).toBe('10:05');
+  });
+});
+
+describe('weekDates', () => {
+  it('dá o dia do mês de cada dia da semana atual, de segunda a domingo', () => {
+    expect(weekDates('2026-11-27')).toEqual([
+      { weekday: 1, date: 23 },
+      { weekday: 2, date: 24 },
+      { weekday: 3, date: 25 },
+      { weekday: 4, date: 26 },
+      { weekday: 5, date: 27 },
+      { weekday: 6, date: 28 },
+      { weekday: 0, date: 29 },
+    ]);
+  });
+
+  it('atravessa a virada do mês e começa a semana na segunda mesmo no domingo', () => {
+    expect(weekDates('2026-12-01').map((d) => d.date)).toEqual([
+      30, 1, 2, 3, 4, 5, 6,
+    ]);
+    expect(weekDates('2026-11-29')[0]).toEqual({ weekday: 1, date: 23 });
   });
 });

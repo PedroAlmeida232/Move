@@ -2,7 +2,9 @@ import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
+import { formatInt, formatNumber } from '../../src/domain/format';
 import { dayMissions, greeting } from '../../src/domain/today';
+import { sortByDate } from '../../src/domain/weight';
 import { lastLoads, weekdayOf } from '../../src/domain/workout';
 import { LevelUp } from '../../src/features/progress/LevelUp';
 import {
@@ -11,14 +13,14 @@ import {
   withSession,
   type ProgressData,
 } from '../../src/features/progress/useProgress';
-import { MissionsCard } from '../../src/features/today/MissionsCard';
-import { SummaryCard } from '../../src/features/today/SummaryCard';
+import { TodayBento, type BentoTile } from '../../src/features/today/TodayBento';
+import { TodayHero } from '../../src/features/today/TodayHero';
 import { WorkoutCard } from '../../src/features/today/WorkoutCard';
 import type { Plan, WorkoutInput } from '../../src/features/workout/api';
 import { TodayWorkout } from '../../src/features/workout/TodayWorkout';
 import { usePlan } from '../../src/features/workout/usePlan';
 import { useDisplayName } from '../../src/lib/auth';
-import { fonts, type, useTheme } from '../../src/lib/theme';
+import { type, useTheme } from '../../src/lib/theme';
 import { deviceTimeZone, todayKey } from '../../src/lib/time';
 import { EmptyState } from '../../src/lib/ui/EmptyState';
 import { ErrorState } from '../../src/lib/ui/ErrorState';
@@ -37,6 +39,26 @@ function missionsOf(data: ProgressData, plan: Plan, today: string) {
     weights: data.weights,
     proteinGoal: data.meals.goals.protein,
   });
+}
+
+function tilesOf(
+  data: ProgressData,
+  streak: number,
+  level: { name: string; index: number },
+  today: string,
+): BentoTile[] {
+  const kcal = data.meals.meals
+    .filter((m) => m.date === today)
+    .reduce((sum, m) => sum + m.kcal, 0);
+  const last = sortByDate(data.weights).at(-1);
+  return [
+    { label: 'Sequência', value: String(streak), unit: streak === 1 ? 'dia' : 'dias' },
+    { label: 'Calorias', value: formatInt(kcal), detail: `de ${formatInt(data.meals.goals.kcal)} kcal` },
+    last
+      ? { label: 'Peso', value: formatNumber(last.kg), unit: 'kg' }
+      : { label: 'Peso', value: '—', detail: 'Registre na aba Peso', a11y: 'Peso: registrar' },
+    { label: 'Nível', value: level.name, detail: `Nível ${level.index + 1}` },
+  ];
 }
 
 export default function Hoje() {
@@ -63,29 +85,19 @@ export default function Hoje() {
     }
   }
 
-  // Resumo e missões: se o histórico falhar, somem sem atrapalhar o treino.
-  let summary = null;
-  let missionsList = null;
+  // Missões e resumo: se o histórico falhar, somem sem atrapalhar o treino.
+  let hero = null;
+  let bento = null;
   if (progress.state.status === 'loading') {
-    summary = <Skeleton height={152} />;
-  } else if (progress.state.status === 'ready' && plan.state.status === 'ready') {
+    hero = <Skeleton height={160} />;
+  } else if (
+    progress.state.status === 'ready' &&
+    plan.state.status === 'ready'
+  ) {
     const data = progress.state.data;
-    const missions = missionsOf(data, plan.state.data, todayDate);
     const p = progressOf(data, todayDate);
-    summary = (
-      <SummaryCard missions={missions} streak={p.streak} level={p.level.name} />
-    );
-    missionsList = (
-      <>
-        <Text
-          accessibilityRole="header"
-          style={[styles.section, { color: theme.ink }]}
-        >
-          Missões do dia
-        </Text>
-        <MissionsCard missions={missions} />
-      </>
-    );
+    hero = <TodayHero missions={missionsOf(data, plan.state.data, todayDate)} />;
+    bento = <TodayBento tiles={tilesOf(data, p.streak, p.level, todayDate)} />;
   }
 
   let workout = null;
@@ -151,15 +163,14 @@ export default function Hoje() {
       <Text style={[styles.greeting, { color: theme.muted }]}>
         {greeting(hour, name)}
       </Text>
-      {summary}
+      {hero}
       {workout}
-      {missionsList}
+      {bento}
       <LevelUp level={newLevel} onClose={() => setNewLevel(null)} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  greeting: { fontFamily: fonts.native, ...type.headline },
-  section: { fontFamily: fonts.native, ...type.title },
+  greeting: { ...type.headline },
 });

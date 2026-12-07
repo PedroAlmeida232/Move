@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { fonts, iconSize, space, type, useTheme } from '../theme';
+import { iconSize, space, type, useTheme } from '../theme';
 import { Button } from './Button';
 import { Icon, type IconName } from './Icon';
 
@@ -36,6 +36,6 @@ export function EmptyState({
 
 const styles = StyleSheet.create({
   box: { alignItems: 'center', gap: space.md, padding: space.xl },
-  title: { fontFamily: fonts.native, ...type.headline, textAlign: 'center' },
-  message: { fontFamily: fonts.native, ...type.callout, textAlign: 'center' },
+  title: { ...type.headline, textAlign: 'center' },
+  message: { ...type.callout, textAlign: 'center' },
 });

@@ -201,16 +201,19 @@ describe('tela Hoje', () => {
 
     expect(await screen.findByText('Treino concluído!')).toBeOnTheScreen();
     expect(mockPostWorkout).toHaveBeenCalledTimes(1);
-    expect(mockPostWorkout).toHaveBeenCalledWith({
-      performedAt: AGORA.toISOString(),
-      finished: true,
-      sets: [
-        { exerciseId: 'e1', setNumber: 1, kg: 12.5, reps: 10, done: true },
-        { exerciseId: 'e1', setNumber: 2, kg: null, reps: null, done: true },
-        { exerciseId: 'e2', setNumber: 1, kg: null, reps: null, done: true },
-        { exerciseId: 'e2', setNumber: 2, kg: null, reps: null, done: true },
-      ],
-    });
+    expect(mockPostWorkout).toHaveBeenCalledWith(
+      {
+        performedAt: AGORA.toISOString(),
+        finished: true,
+        sets: [
+          { exerciseId: 'e1', setNumber: 1, kg: 12.5, reps: 10, done: true },
+          { exerciseId: 'e1', setNumber: 2, kg: null, reps: null, done: true },
+          { exerciseId: 'e2', setNumber: 1, kg: null, reps: null, done: true },
+          { exerciseId: 'e2', setNumber: 2, kg: null, reps: null, done: true },
+        ],
+      },
+      { e1: 'Serrote', e2: 'Face pull' },
+    );
     expect(
       screen.queryByRole('button', { name: 'Concluir treino' }),
     ).not.toBeOnTheScreen();
@@ -249,7 +252,7 @@ describe('tela Plano', () => {
 
     expect(await screen.findByText('Costas e postura')).toBeOnTheScreen();
     expect(
-      screen.getByRole('button', { name: 'Sex', selected: true }),
+      screen.getByRole('button', { name: /^Sex,/, selected: true }),
     ).toBeOnTheScreen();
     expect(screen.getByText('Serrote')).toBeOnTheScreen();
     expect(screen.getByText('2 × 10 a 12')).toBeOnTheScreen();
@@ -261,7 +264,7 @@ describe('tela Plano', () => {
     await renderScreen(<Plano />);
     await screen.findByText('Costas e postura');
 
-    await user.press(screen.getByRole('button', { name: 'Seg' }));
+    await user.press(screen.getByRole('button', { name: /^Seg,/ }));
 
     expect(screen.getByText('Peito e ombros')).toBeOnTheScreen();
     expect(screen.getByText('Supino com halteres')).toBeOnTheScreen();
@@ -274,7 +277,7 @@ describe('tela Plano', () => {
     await renderScreen(<Plano />);
     await screen.findByText('Costas e postura');
 
-    await user.press(screen.getByRole('button', { name: 'Dom' }));
+    await user.press(screen.getByRole('button', { name: /^Dom,/ }));
 
     expect(screen.getByText('Dia de descanso')).toBeOnTheScreen();
   });

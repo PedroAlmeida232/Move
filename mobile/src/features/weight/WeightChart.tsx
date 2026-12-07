@@ -2,8 +2,12 @@ import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 
 import { formatNumber, shortDate } from '../../domain/format';
-import { chartPoints, type ChartPoint, type WeightEntry } from '../../domain/weight';
-import { fonts, space, type, useTheme } from '../../lib/theme';
+import {
+  chartPoints,
+  type ChartPoint,
+  type WeightEntry,
+} from '../../domain/weight';
+import { space, type, useTheme } from '../../lib/theme';
 
 const BOX = { width: 340, height: 150, padding: 14 };
 
@@ -98,5 +102,5 @@ const styles = StyleSheet.create({
   wrap: { gap: space.xs },
   chart: { aspectRatio: BOX.width / BOX.height, width: '100%' },
   axis: { flexDirection: 'row', justifyContent: 'space-between' },
-  tick: { fontFamily: fonts.native, ...type.caption },
+  tick: { ...type.caption },
 });
