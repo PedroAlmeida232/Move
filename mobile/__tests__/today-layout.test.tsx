@@ -22,7 +22,10 @@ jest.mock('../src/features/weight/api', () => ({ getWeights: jest.fn() }));
 jest.mock('../src/features/progress/api', () => ({
   getAchievements: jest.fn(),
 }));
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
+jest.mock('expo-router', () => ({
+  useRouter: () => ({ push: mockPush }),
+  useLocalSearchParams: () => ({}),
+}));
 
 // Sexta-feira, 27/11/2026, 9h.
 const plano = {

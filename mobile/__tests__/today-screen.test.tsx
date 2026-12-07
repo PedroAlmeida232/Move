@@ -21,7 +21,10 @@ jest.mock('../src/features/weight/api', () => ({ getWeights: jest.fn() }));
 jest.mock('../src/features/progress/api', () => ({
   getAchievements: jest.fn(),
 }));
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn() }) }));
+jest.mock('expo-router', () => ({
+  useRouter: () => ({ push: jest.fn() }),
+  useLocalSearchParams: () => ({}),
+}));
 
 const mocks = {
   name: useDisplayName as jest.Mock,
@@ -168,7 +171,9 @@ describe('tela Hoje', () => {
     dados({ sessions: [treino('2026-11-26'), treino('2026-11-25')] });
     await renderScreen(<Hoje />);
 
-    expect(await screen.findByLabelText(/^Sequência: 2 dias/)).toBeOnTheScreen();
+    expect(
+      await screen.findByLabelText(/^Sequência: 2 dias/),
+    ).toBeOnTheScreen();
   });
 
   it('o card do treino de hoje mostra o nome e abre os exercícios em Começar treino', async () => {
@@ -177,7 +182,9 @@ describe('tela Hoje', () => {
     await renderScreen(<Hoje />);
 
     expect(await screen.findByText('Costas e postura')).toBeOnTheScreen();
-    expect(screen.getByText('3 exercícios · cerca de 20 min')).toBeOnTheScreen();
+    expect(
+      screen.getByText('3 exercícios · cerca de 20 min'),
+    ).toBeOnTheScreen();
     expect(screen.queryByText('Serrote')).not.toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: 'Começar treino' }));

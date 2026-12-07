@@ -2,7 +2,12 @@ import { screen, userEvent } from '@testing-library/react-native';
 
 import Hoje from '../app/(tabs)/index';
 import Plano from '../app/(tabs)/plano';
-import { getPlan, postWorkout, type Plan } from '../src/features/workout/api';
+import {
+  getPlan,
+  getWorkouts,
+  postWorkout,
+  type Plan,
+} from '../src/features/workout/api';
 import { renderScreen } from '../test-utils/renderScreen';
 
 // O histórico do progresso (usado na celebração) não é o foco aqui: falha em silêncio.
@@ -10,6 +15,7 @@ jest.mock('../src/lib/api', () => ({ apiFetch: jest.fn() }));
 
 jest.mock('../src/features/workout/api', () => ({
   getPlan: jest.fn(),
+  getWorkouts: jest.fn(),
   postWorkout: jest.fn(),
 }));
 
@@ -41,6 +47,7 @@ const plano: Plan = {
 
 beforeEach(() => {
   jest.resetAllMocks();
+  (getWorkouts as jest.Mock).mockResolvedValue([]);
   jest.useFakeTimers({
     now: AGORA,
     doNotFake: [
