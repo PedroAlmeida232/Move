@@ -35,7 +35,7 @@ export function TodayWorkout({
   lastLoads = {},
 }: {
   day: PlanDay;
-  /** Carga da última vez por exercício (do histórico). */
+  /** Carga da última vez por nome do exercício (a API guarda o nome em cada série). */
   lastLoads?: Record<string, LastLoad>;
   /** Chamado depois que o treino foi salvo na API. */
   onFinished?: (workout: WorkoutInput) => void;
@@ -111,9 +111,9 @@ export function TodayWorkout({
             <Text style={[styles.caption, { color: theme.muted }]}>
               {exercise.sets} × {exercise.reps}
             </Text>
-            {lastLoads[exercise.id] ? (
+            {lastLoads[exercise.name] ? (
               <Text style={[styles.caption, { color: theme.blue }]}>
-                Da última vez: {formatLastLoad(lastLoads[exercise.id])}
+                Da última vez: {formatLastLoad(lastLoads[exercise.name])}
               </Text>
             ) : null}
           </View>
@@ -140,8 +140,8 @@ export function TodayWorkout({
                 <TextInput
                   accessibilityLabel={`Carga da série ${i + 1} de ${exercise.name}`}
                   placeholder={
-                    lastLoads[exercise.id]
-                      ? formatNumber(lastLoads[exercise.id].kg)
+                    lastLoads[exercise.name]
+                      ? formatNumber(lastLoads[exercise.name].kg)
                       : 'kg'
                   }
                   placeholderTextColor={theme.muted}
