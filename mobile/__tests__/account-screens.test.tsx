@@ -95,11 +95,11 @@ beforeEach(() => {
 });
 
 describe('ajustes', () => {
-  it('abre a partir da aba Progresso', async () => {
+  it('abre a partir do botão no topo do Hoje', async () => {
     const user = userEvent.setup();
-    const app = await abrir('/progresso');
+    const app = await abrir('/');
 
-    await user.press(screen.getByRole('button', { name: 'Ajustes' }));
+    await user.press(await screen.findByRole('button', { name: 'Ajustes' }));
 
     expect(app.getPathname()).toBe('/ajustes');
     expect(

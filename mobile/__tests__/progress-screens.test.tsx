@@ -289,7 +289,7 @@ describe('tela Progresso', () => {
   it('busca de novo ao voltar para a aba, e a conquista nova aparece', async () => {
     historico({ sessions: treinos(1) });
     await renderRouter(rotas, { initialUrl: '/' });
-    expect(await screen.findByText('Conquistas 0/8')).toBeOnTheScreen();
+    expect(await screen.findByText('Conquistas · 0 de 8')).toBeOnTheScreen();
 
     mocks.achievements.mockResolvedValue([
       { code: 'first', unlockedAt: '2026-11-20T15:05:00.000Z' },
@@ -298,7 +298,7 @@ describe('tela Progresso', () => {
     await testRouter.navigate('/');
 
     expect(await screen.findByText('Conquistas · 1 de 8')).toBeOnTheScreen();
-    expect(screen.getByText('Desbloqueada em 20/11')).toBeOnTheScreen();
+    expect(screen.getByLabelText(/Desbloqueada em 20\/11/)).toBeOnTheScreen();
   });
 
   it('mostra carregando e erro com nova tentativa', async () => {

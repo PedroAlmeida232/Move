@@ -105,7 +105,7 @@ const TELAS: [string, string][] = [
   ['/plano', 'Remada'],
   ['/dieta', 'Almoço'],
   ['/peso', '81'],
-  ['/progresso', 'Conquistas 0/8'],
+  ['/progresso', 'Conquistas · 0 de 8'],
   ['/ajustes', 'Política de privacidade'],
 ];
 
