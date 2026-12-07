@@ -8,6 +8,7 @@ import {
   weekdayOf,
   workoutProgress,
   weekDates,
+  workoutMinutes,
   type ExerciseSets,
 } from '../../src/domain/workout';
 
@@ -261,5 +262,28 @@ describe('weekDates', () => {
       30, 1, 2, 3, 4, 5, 6,
     ]);
     expect(weekDates('2026-11-29')[0]).toEqual({ weekday: 1, date: 23 });
+  });
+});
+
+describe('workoutMinutes', () => {
+  const dia = (sets: number[]) => ({
+    weekday: 1,
+    name: 'x',
+    exercises: sets.map((n, i) => ({
+      id: String(i),
+      name: String(i),
+      sets: n,
+      reps: '10',
+    })),
+  });
+
+  it('conta cerca de 2,5 min por série (execução e descanso), de 5 em 5', () => {
+    expect(workoutMinutes(dia([3, 3, 3, 3, 3, 3]))).toBe(45);
+    expect(workoutMinutes(dia([2, 2, 3]))).toBe(20);
+  });
+
+  it('nunca menos de 5 min', () => {
+    expect(workoutMinutes(dia([1]))).toBe(5);
+    expect(workoutMinutes(dia([]))).toBe(5);
   });
 });

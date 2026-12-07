@@ -27,6 +27,9 @@ import Progresso from '../app/(tabs)/progresso';
 import { getPlan } from '../src/features/workout/api';
 import { POLICY_URL } from '../src/lib/links';
 
+// O título do Hoje é a saudação.
+const SAUDACAO = /^(Bom dia|Boa tarde|Boa noite)/;
+
 jest.mock('../src/features/workout/api', () => ({
   getPlan: jest.fn().mockResolvedValue({ days: [] }),
   getWorkouts: jest.fn(),
@@ -111,7 +114,7 @@ describe('guarda de rotas', () => {
     expect(app.getPathname()).toBe('/entrar');
     expect(screen.getByRole('button', { name: 'Entrar' })).toBeOnTheScreen();
     expect(
-      screen.queryByRole('header', { name: 'Hoje' }),
+      screen.queryByRole('header', { name: SAUDACAO }),
     ).not.toBeOnTheScreen();
   });
 
@@ -119,14 +122,14 @@ describe('guarda de rotas', () => {
     const app = await abrir('/entrar', { uid: 'u1' });
 
     expect(app.getPathname()).toBe('/');
-    expect(screen.getByRole('header', { name: 'Hoje' })).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: SAUDACAO })).toBeOnTheScreen();
   });
 
   it('não mostra nada enquanto a sessão ainda carrega', async () => {
     await renderRouter(rotas, { initialUrl: '/' });
 
     expect(
-      screen.queryByRole('header', { name: 'Hoje' }),
+      screen.queryByRole('header', { name: SAUDACAO }),
     ).not.toBeOnTheScreen();
     expect(
       screen.queryByRole('button', { name: 'Entrar' }),
@@ -194,7 +197,7 @@ describe('entrar', () => {
       'segredo1',
     );
     expect(
-      await screen.findByRole('header', { name: 'Hoje' }),
+      await screen.findByRole('header', { name: SAUDACAO }),
     ).toBeOnTheScreen();
     expect(app.getPathname()).toBe('/');
   });
@@ -266,7 +269,7 @@ describe('criar conta', () => {
       'segredo1',
     );
     expect(
-      await screen.findByRole('header', { name: 'Hoje' }),
+      await screen.findByRole('header', { name: SAUDACAO }),
     ).toBeOnTheScreen();
   });
 
@@ -428,7 +431,7 @@ describe('entrar com Apple e Google', () => {
     );
 
     expect(
-      await screen.findByRole('header', { name: 'Hoje' }),
+      await screen.findByRole('header', { name: SAUDACAO }),
     ).toBeOnTheScreen();
     expect(app.getPathname()).toBe('/');
   });

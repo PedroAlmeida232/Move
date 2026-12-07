@@ -136,12 +136,12 @@ describe('VoiceOver em todas as telas', () => {
       await screen.findAllByText(pronto);
 
       const titulos = {
-        '/': 'Hoje',
+        '/': /^(Bom dia|Boa tarde|Boa noite)/,
         '/plano': 'Plano',
         '/dieta': 'Dieta',
         '/peso': 'Peso',
         '/progresso': 'Progresso',
-      } as Record<string, string>;
+      } as Record<string, string | RegExp>;
       expect(screen.getAllByRole('header')[0]).toHaveTextContent(titulos[url]);
     },
   );

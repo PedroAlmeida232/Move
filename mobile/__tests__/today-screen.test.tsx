@@ -168,7 +168,7 @@ describe('tela Hoje', () => {
     dados({ sessions: [treino('2026-11-26'), treino('2026-11-25')] });
     await renderScreen(<Hoje />);
 
-    expect(await screen.findByLabelText('Sequência: 2 dias')).toBeOnTheScreen();
+    expect(await screen.findByLabelText(/^Sequência: 2 dias/)).toBeOnTheScreen();
   });
 
   it('o card do treino de hoje mostra o nome e abre os exercícios em Começar treino', async () => {

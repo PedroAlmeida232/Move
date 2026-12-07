@@ -1,4 +1,9 @@
-import { dayMissions, greeting, missionsPct } from '../../src/domain/today';
+import {
+  dayLabel,
+  dayMissions,
+  greeting,
+  missionsPct,
+} from '../../src/domain/today';
 
 describe('greeting', () => {
   it.each([
@@ -119,5 +124,16 @@ describe('missionsPct', () => {
 
   it('sem missões é 0', () => {
     expect(missionsPct([])).toBe(0);
+  });
+});
+
+describe('dayLabel', () => {
+  it.each([
+    ['2026-12-04', 'Sexta · 4 dez'],
+    ['2026-12-06', 'Domingo · 6 dez'],
+    ['2026-01-12', 'Segunda · 12 jan'],
+    ['2026-03-03', 'Terça · 3 mar'],
+  ])('%s vira "%s"', (day, text) => {
+    expect(dayLabel(day)).toBe(text);
   });
 });
