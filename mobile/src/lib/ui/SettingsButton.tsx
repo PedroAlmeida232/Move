@@ -1,11 +1,11 @@
 import { useRouter } from 'expo-router';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, Text } from 'react-native';
 
-import { iconSize, radius, touchTarget, useTheme } from '../theme';
+import { fonts, iconSize, radius, touchTarget, type, useTheme } from '../theme';
 import { Icon } from './Icon';
 
-/** Engrenagem no topo das abas: abre os Ajustes. */
-export function SettingsButton() {
+/** Botão no topo das abas que abre os Ajustes: a inicial do nome ou, sem nome, a engrenagem. */
+export function SettingsButton({ initial }: { initial?: string | null }) {
   const theme = useTheme();
   const router = useRouter();
   return (
@@ -19,7 +19,11 @@ export function SettingsButton() {
         { backgroundColor: theme.card, opacity: pressed ? 0.6 : 1 },
       ]}
     >
-      <Icon name="settings-outline" color={theme.ink} size={iconSize.md} />
+      {initial ? (
+        <Text style={[styles.initial, { color: theme.ink }]}>{initial}</Text>
+      ) : (
+        <Icon name="settings-outline" color={theme.ink} size={iconSize.md} />
+      )}
     </Pressable>
   );
 }
@@ -32,4 +36,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  initial: { ...type.headline, fontFamily: fonts.textSemibold },
 });

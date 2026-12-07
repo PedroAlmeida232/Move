@@ -122,3 +122,9 @@ export function weekDates(day: string): WeekDate[] {
     return { weekday: date.getUTCDay(), date: date.getUTCDate() };
   });
 }
+
+/** Tempo estimado do treino: cerca de 2,5 min por série (execução e descanso), de 5 em 5. */
+export function workoutMinutes(day: { exercises: { sets: number }[] }): number {
+  const sets = day.exercises.reduce((sum, e) => sum + e.sets, 0);
+  return Math.max(5, Math.round((sets * 2.5) / 5) * 5);
+}

@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { space, type, useTheme } from '../theme';
+import { labelType, space, type, useTheme } from '../theme';
 import { FLOATING_TAB_SPACE } from './FloatingTabBar';
 
 export function Screen({
@@ -18,8 +18,11 @@ export function Screen({
   refreshing = false,
   testID,
   headerRight,
+  eyebrow,
 }: {
   title: string;
+  /** Linha pequena em caixa alta acima do título (a data, no Hoje). */
+  eyebrow?: string;
   /** Ação à direita do título grande (por exemplo, o botão de Ajustes). */
   headerRight?: ReactNode;
   children: ReactNode;
@@ -55,13 +58,18 @@ export function Screen({
       }
     >
       <View style={styles.header}>
-        <Text
-          accessibilityRole="header"
-          maxFontSizeMultiplier={1.4}
-          style={[styles.title, { color: theme.ink }]}
-        >
-          {title}
-        </Text>
+        <View style={styles.titles}>
+          {eyebrow ? (
+            <Text style={[labelType, { color: theme.muted }]}>{eyebrow}</Text>
+          ) : null}
+          <Text
+            accessibilityRole="header"
+            maxFontSizeMultiplier={1.4}
+            style={[styles.title, { color: theme.ink }]}
+          >
+            {title}
+          </Text>
+        </View>
         {headerRight}
       </View>
       {children}
@@ -77,5 +85,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: space.md,
   },
-  title: { flexShrink: 1, ...type.largeTitle },
+  titles: { flexShrink: 1, gap: space.xs },
+  title: { ...type.largeTitle },
 });

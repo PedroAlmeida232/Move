@@ -1,10 +1,10 @@
 import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
 
 import { formatInt, formatNumber } from '../../src/domain/format';
-import { dayMissions, greeting } from '../../src/domain/today';
-import { sortByDate } from '../../src/domain/weight';
+import { dayLabel, dayMissions, greeting } from '../../src/domain/today';
+import { rangeStart, sortByDate, weightChange } from '../../src/domain/weight';
+import type { LevelInfo } from '../../src/domain/level';
 import { lastLoads, weekdayOf } from '../../src/domain/workout';
 import { LevelUp } from '../../src/features/progress/LevelUp';
 import {
@@ -13,14 +13,16 @@ import {
   withSession,
   type ProgressData,
 } from '../../src/features/progress/useProgress';
-import { TodayBento, type BentoTile } from '../../src/features/today/TodayBento';
+import {
+  TodayBento,
+  type BentoTile,
+} from '../../src/features/today/TodayBento';
 import { TodayHero } from '../../src/features/today/TodayHero';
 import { WorkoutCard } from '../../src/features/today/WorkoutCard';
 import type { Plan, WorkoutInput } from '../../src/features/workout/api';
 import { TodayWorkout } from '../../src/features/workout/TodayWorkout';
 import { usePlan } from '../../src/features/workout/usePlan';
 import { useDisplayName } from '../../src/lib/auth';
-import { type, useTheme } from '../../src/lib/theme';
 import { deviceTimeZone, todayKey } from '../../src/lib/time';
 import { EmptyState } from '../../src/lib/ui/EmptyState';
 import { ErrorState } from '../../src/lib/ui/ErrorState';
@@ -43,26 +45,71 @@ function missionsOf(data: ProgressData, plan: Plan, today: string) {
 
 function tilesOf(
   data: ProgressData,
-  streak: number,
-  level: { name: string; index: number },
+  p: { streak: number; bestStreak: number; level: LevelInfo },
   today: string,
 ): BentoTile[] {
   const kcal = data.meals.meals
     .filter((m) => m.date === today)
     .reduce((sum, m) => sum + m.kcal, 0);
-  const last = sortByDate(data.weights).at(-1);
+  const goal = data.meals.goals.kcal;
+  const weights = sortByDate(data.weights);
+  const last = weights.at(-1);
+  const month = weights.filter(
+    (w) => w.date >= (rangeStart(today, '30d') as string),
+  );
+  const change =
+    month.length >= 2 ? `${weightChange(month).text} em 30 dias` : undefined;
+  const dias = p.streak === 1 ? 'dia' : 'dias';
+  const { level } = p;
+  const nextText = level.next
+    ? `${level.pct}% para ${level.next.name}`
+    : 'Nível máximo';
   return [
-    { label: 'Sequência', value: String(streak), unit: streak === 1 ? 'dia' : 'dias' },
-    { label: 'Calorias', value: formatInt(kcal), detail: `de ${formatInt(data.meals.goals.kcal)} kcal` },
+    {
+      label: 'Sequência',
+      value: String(p.streak),
+      unit: dias,
+      detail: `Recorde: ${p.bestStreak}`,
+      a11y: `Sequência: ${p.streak} ${dias}. Recorde: ${p.bestStreak}`,
+      href: '/progresso',
+    },
+    {
+      label: 'Calorias',
+      value: formatInt(kcal),
+      bar: goal > 0 ? (kcal / goal) * 100 : 0,
+      a11y: `Calorias: ${formatInt(kcal)} de ${formatInt(goal)} kcal`,
+      href: '/dieta',
+    },
     last
-      ? { label: 'Peso', value: formatNumber(last.kg), unit: 'kg' }
-      : { label: 'Peso', value: '—', detail: 'Registre na aba Peso', a11y: 'Peso: registrar' },
-    { label: 'Nível', value: level.name, detail: `Nível ${level.index + 1}` },
+      ? {
+          label: 'Peso',
+          value: formatNumber(last.kg),
+          unit: 'kg',
+          detail: change,
+          highlight: true,
+          a11y: [`Peso: ${formatNumber(last.kg)} kg`, change]
+            .filter(Boolean)
+            .join('. '),
+          href: '/peso',
+        }
+      : {
+          label: 'Peso',
+          value: '—',
+          detail: 'Registre na aba Peso',
+          a11y: 'Peso: registrar',
+          href: '/peso',
+        },
+    {
+      label: `Nível ${level.index + 1}`,
+      value: level.name,
+      detail: nextText,
+      a11y: `Nível ${level.index + 1}: ${level.name}. ${nextText}`,
+      href: '/progresso',
+    },
   ];
 }
 
 export default function Hoje() {
-  const theme = useTheme();
   // O treino vem primeiro: é o que a pessoa veio fazer.
   const plan = usePlan();
   const progress = useProgress();
@@ -96,8 +143,10 @@ export default function Hoje() {
   ) {
     const data = progress.state.data;
     const p = progressOf(data, todayDate);
-    hero = <TodayHero missions={missionsOf(data, plan.state.data, todayDate)} />;
-    bento = <TodayBento tiles={tilesOf(data, p.streak, p.level, todayDate)} />;
+    hero = (
+      <TodayHero missions={missionsOf(data, plan.state.data, todayDate)} />
+    );
+    bento = <TodayBento tiles={tilesOf(data, p, todayDate)} />;
   }
 
   let workout = null;
@@ -159,10 +208,13 @@ export default function Hoje() {
   }
 
   return (
-    <Screen title="Hoje" headerRight={<SettingsButton />}>
-      <Text style={[styles.greeting, { color: theme.muted }]}>
-        {greeting(hour, name)}
-      </Text>
+    <Screen
+      title={greeting(hour, name)}
+      eyebrow={dayLabel(todayDate)}
+      headerRight={
+        <SettingsButton initial={name?.trim().charAt(0).toUpperCase()} />
+      }
+    >
       {hero}
       {workout}
       {bento}
@@ -170,7 +222,3 @@ export default function Hoje() {
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  greeting: { ...type.headline },
-});

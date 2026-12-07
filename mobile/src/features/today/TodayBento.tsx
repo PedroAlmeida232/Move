@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { useRouter, type Href } from 'expo-router';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { numberType, radius, space, type, useTheme } from '../../lib/theme';
 
@@ -9,26 +10,36 @@ export type BentoTile = {
   unit?: string;
   /** Linha de apoio embaixo. */
   detail?: string;
-  /** Nome lido pelo leitor de tela; padrão: "rótulo: valor unidade detalhe". */
+  /** Linha de apoio em azul (uma boa notícia, como a variação do peso). */
+  highlight?: boolean;
+  /** Barra fina embaixo do número, em porcentagem (as calorias do dia). */
+  bar?: number;
+  /** Nome lido pelo leitor de tela; padrão: "rótulo: valor unidade". */
   a11y?: string;
+  /** Aba aberta ao tocar no bloco. */
+  href: Href;
+  testID?: string;
 };
 
-/** Resumo do dia em blocos de dois em dois. */
+/** Resumo do dia em blocos de dois em dois; cada bloco abre a aba dele. */
 export function TodayBento({ tiles }: { tiles: BentoTile[] }) {
   const theme = useTheme();
+  const router = useRouter();
   return (
     <View style={styles.grid}>
       {tiles.map((t) => (
-        <View
+        <Pressable
           key={t.label}
-          accessible
+          accessibilityRole="button"
           accessibilityLabel={
             t.a11y ??
-            [`${t.label}: ${t.value}`, t.unit, t.detail]
-              .filter(Boolean)
-              .join(' ')
+            [`${t.label}: ${t.value}`, t.unit].filter(Boolean).join(' ')
           }
-          style={[styles.tile, { backgroundColor: theme.card }]}
+          onPress={() => router.push(t.href)}
+          style={({ pressed }) => [
+            styles.tile,
+            { backgroundColor: theme.card, opacity: pressed ? 0.7 : 1 },
+          ]}
         >
           <Text style={[styles.label, { color: theme.muted }]}>{t.label}</Text>
           <Text
@@ -45,12 +56,31 @@ export function TodayBento({ tiles }: { tiles: BentoTile[] }) {
               </Text>
             ) : null}
           </Text>
+          {t.bar !== undefined ? (
+            <View style={[styles.track, { backgroundColor: theme.line }]}>
+              <View
+                testID="barra-calorias"
+                style={[
+                  styles.fill,
+                  {
+                    width: `${Math.min(100, Math.max(0, t.bar))}%`,
+                    backgroundColor: theme.blue,
+                  },
+                ]}
+              />
+            </View>
+          ) : null}
           {t.detail ? (
-            <Text style={[styles.label, { color: theme.muted }]}>
+            <Text
+              style={[
+                styles.label,
+                { color: t.highlight ? theme.blue : theme.muted },
+              ]}
+            >
               {t.detail}
             </Text>
           ) : null}
-        </View>
+        </Pressable>
       ))}
     </View>
   );
@@ -68,4 +98,11 @@ const styles = StyleSheet.create({
   label: { ...type.caption },
   value: { ...numberType.l },
   unit: { ...type.headline },
+  track: {
+    height: 6,
+    borderRadius: radius.full,
+    overflow: 'hidden',
+    marginTop: space.xs,
+  },
+  fill: { height: 6 },
 });

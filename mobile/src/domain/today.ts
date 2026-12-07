@@ -65,3 +65,34 @@ export function missionsPct(missions: Mission[]): number {
     (missions.filter((m) => m.done).length / missions.length) * 100,
   );
 }
+
+const WEEKDAYS = [
+  'Domingo',
+  'Segunda',
+  'Terça',
+  'Quarta',
+  'Quinta',
+  'Sexta',
+  'Sábado',
+];
+const MONTHS = [
+  'jan',
+  'fev',
+  'mar',
+  'abr',
+  'mai',
+  'jun',
+  'jul',
+  'ago',
+  'set',
+  'out',
+  'nov',
+  'dez',
+];
+
+/** "Sexta · 4 dez" a partir de um `YYYY-MM-DD`, sem depender do fuso do aparelho. */
+export function dayLabel(day: string): string {
+  const [y, m, d] = day.split('-').map(Number);
+  const weekday = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  return `${WEEKDAYS[weekday]} · ${d} ${MONTHS[m - 1]}`;
+}

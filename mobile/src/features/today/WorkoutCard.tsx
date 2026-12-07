@@ -11,6 +11,7 @@ import {
 import { Button } from '../../lib/ui/Button';
 import { Icon } from '../../lib/ui/Icon';
 import { LogoMark } from '../../lib/ui/Logo';
+import { workoutMinutes } from '../../domain/workout';
 import { type PlanDay } from '../workout/api';
 
 /** O bloco azul do treino de hoje; os exercícios aparecem depois de "Começar treino". */
@@ -43,7 +44,8 @@ export function WorkoutCard({
           {day.name}
         </Text>
         <Text style={[styles.callout, { color: theme.onBlue }]}>
-          {count} {count === 1 ? 'exercício' : 'exercícios'}
+          {count} {count === 1 ? 'exercício' : 'exercícios'} · cerca de{' '}
+          {workoutMinutes(day)} min
         </Text>
       </View>
       {doneToday ? (
