@@ -13,7 +13,10 @@ export function TodayHero({ missions }: { missions: Mission[] }) {
     <View style={styles.wrap}>
       <View style={styles.row}>
         <View>
-          <Text maxFontSizeMultiplier={1.2} style={[styles.big, { color: theme.ink }]}>
+          <Text
+            maxFontSizeMultiplier={1.2}
+            style={[styles.big, { color: theme.ink }]}
+          >
             {done}
             <Text style={{ color: theme.faint }}>/{missions.length}</Text>
           </Text>
@@ -61,6 +64,11 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
   big: { ...numberType.xl },
   list: { flex: 1, gap: space.sm },
-  mission: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 32 },
+  mission: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    minHeight: 32,
+  },
   missionText: { ...type.callout, flex: 1 },
 });

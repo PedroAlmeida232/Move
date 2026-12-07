@@ -48,6 +48,8 @@ export function TodayWorkout({
   // Muda a cada série marcada, para o cronômetro recomeçar do zero.
   const [rest, setRest] = useState(0);
   const endRest = useCallback(() => setRest(0), []);
+  // O descanso aparece no card do exercício da série que acabou de ser marcada.
+  const [restAt, setRestAt] = useState(0);
   const progress = workoutProgress(exercises);
   // A série da vez: a primeira ainda não feita, na ordem do treino.
   const currentEi = exercises.findIndex((e) => e.sets.some((s) => !s.done));
@@ -173,18 +175,20 @@ export function TodayWorkout({
                   disabled={save === 'saved'}
                   onToggle={() => {
                     update(exercise.id, i, { done: !set.done });
-                    if (!set.done) setRest((n) => n + 1);
+                    if (!set.done) {
+                      setRestAt(ei);
+                      setRest((n) => n + 1);
+                    }
                   }}
                 />
               </View>
             );
           })}
+          {rest > 0 && restAt === ei && save !== 'saved' ? (
+            <RestTimer key={rest} onDone={endRest} />
+          ) : null}
         </Card>
       ))}
-
-      {rest > 0 && save !== 'saved' ? (
-        <RestTimer key={rest} onDone={endRest} />
-      ) : null}
 
       {save === 'error' ? (
         <ErrorText>Não foi possível salvar o treino. Tente de novo.</ErrorText>
@@ -227,6 +231,7 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
+    minWidth: 0,
     minHeight: touchTarget,
     borderRadius: radius.md,
     paddingHorizontal: space.md,

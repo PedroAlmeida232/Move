@@ -17,7 +17,15 @@ export async function exportMyData(email: string | null, today: string) {
     getAchievements(),
   ]);
   const payload = exportPayload(
-    { email, plan, workouts, meals: history.meals, goals: history.goals, weights, achievements },
+    {
+      email,
+      plan,
+      workouts,
+      meals: history.meals,
+      goals: history.goals,
+      weights,
+      achievements,
+    },
     new Date().toISOString(),
   );
   const file = new File(Paths.cache, exportFileName(today));

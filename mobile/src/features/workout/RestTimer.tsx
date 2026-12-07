@@ -55,7 +55,8 @@ export function RestTimer({ onDone }: { onDone: () => void }) {
       <View style={styles.actions}>
         <View style={styles.action}>
           <Button
-            title="Mais 15 segundos"
+            title="+15 s"
+            label="Mais 15 segundos"
             variant="inverse"
             onPress={() => {
               setLeft((s) => s + EXTRA_SECONDS);

@@ -1,7 +1,13 @@
 import { BlurView } from 'expo-blur';
 import type { Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
-import { Pressable, StyleSheet, Text, useColorScheme, View } from 'react-native';
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  useColorScheme,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { radius, space, type, useTheme } from '../theme';
@@ -11,7 +17,9 @@ import { Icon, type IconName } from './Icon';
 export const FLOATING_TAB_SPACE = 120;
 
 // Props que o expo-router passa para a barra de abas.
-type BottomTabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
+type BottomTabBarProps = Parameters<
+  NonNullable<ComponentProps<typeof Tabs>['tabBar']>
+>[0];
 
 const BAR_HEIGHT = 68;
 const ITEM = 52;
@@ -27,7 +35,9 @@ export function FloatingTabBar({
   emitter,
   navigateToTab,
   icon,
-}: BottomTabBarProps & { icon: (route: string, focused: boolean) => IconName }) {
+}: BottomTabBarProps & {
+  icon: (route: string, focused: boolean) => IconName;
+}) {
   const theme = useTheme();
   const dark = useColorScheme() === 'dark';
   const insets = useSafeAreaInsets();
@@ -45,40 +55,44 @@ export function FloatingTabBar({
           { backgroundColor: theme.glass, borderColor: theme.line },
         ]}
       >
-        {state.routes.map((route: { key: string; name: string }, index: number) => {
-          const focused = state.index === index;
-          const { options } = descriptors[route.key];
-          const label = String(options.title ?? route.name);
-          const onPress = () => {
-            const event = emitter.emit({
-              type: 'tabPress',
-              target: route.key,
-              canPreventDefault: true,
-            });
-            if (!focused && !event.defaultPrevented) navigateToTab(route.key);
-          };
-          return (
-            <Pressable
-              key={route.key}
-              accessibilityRole="button"
-              accessibilityLabel={label}
-              accessibilityState={{ selected: focused }}
-              onPress={onPress}
-              style={[
-                styles.item,
-                focused && [styles.active, { backgroundColor: theme.action }],
-              ]}
-            >
-              <Icon
-                name={icon(route.name, focused)}
-                color={focused ? theme.onBlue : theme.muted}
-              />
-              {focused ? (
-                <Text style={[styles.label, { color: theme.onBlue }]}>{label}</Text>
-              ) : null}
-            </Pressable>
-          );
-        })}
+        {state.routes.map(
+          (route: { key: string; name: string }, index: number) => {
+            const focused = state.index === index;
+            const { options } = descriptors[route.key];
+            const label = String(options.title ?? route.name);
+            const onPress = () => {
+              const event = emitter.emit({
+                type: 'tabPress',
+                target: route.key,
+                canPreventDefault: true,
+              });
+              if (!focused && !event.defaultPrevented) navigateToTab(route.key);
+            };
+            return (
+              <Pressable
+                key={route.key}
+                accessibilityRole="button"
+                accessibilityLabel={label}
+                accessibilityState={{ selected: focused }}
+                onPress={onPress}
+                style={[
+                  styles.item,
+                  focused && [styles.active, { backgroundColor: theme.action }],
+                ]}
+              >
+                <Icon
+                  name={icon(route.name, focused)}
+                  color={focused ? theme.onBlue : theme.muted}
+                />
+                {focused ? (
+                  <Text style={[styles.label, { color: theme.onBlue }]}>
+                    {label}
+                  </Text>
+                ) : null}
+              </Pressable>
+            );
+          },
+        )}
       </BlurView>
     </View>
   );

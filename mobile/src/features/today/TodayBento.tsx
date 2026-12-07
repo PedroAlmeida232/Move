@@ -23,17 +23,32 @@ export function TodayBento({ tiles }: { tiles: BentoTile[] }) {
           key={t.label}
           accessible
           accessibilityLabel={
-            t.a11y ?? [`${t.label}: ${t.value}`, t.unit, t.detail].filter(Boolean).join(' ')
+            t.a11y ??
+            [`${t.label}: ${t.value}`, t.unit, t.detail]
+              .filter(Boolean)
+              .join(' ')
           }
           style={[styles.tile, { backgroundColor: theme.card }]}
         >
           <Text style={[styles.label, { color: theme.muted }]}>{t.label}</Text>
-          <Text maxFontSizeMultiplier={1.3} numberOfLines={1} adjustsFontSizeToFit style={[styles.value, { color: theme.ink }]}>
+          <Text
+            maxFontSizeMultiplier={1.3}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            style={[styles.value, { color: theme.ink }]}
+          >
             {t.value}
-            {t.unit ? <Text style={[styles.unit, { color: theme.muted }]}> {t.unit}</Text> : null}
+            {t.unit ? (
+              <Text style={[styles.unit, { color: theme.muted }]}>
+                {' '}
+                {t.unit}
+              </Text>
+            ) : null}
           </Text>
           {t.detail ? (
-            <Text style={[styles.label, { color: theme.muted }]}>{t.detail}</Text>
+            <Text style={[styles.label, { color: theme.muted }]}>
+              {t.detail}
+            </Text>
           ) : null}
         </View>
       ))}

@@ -12,8 +12,11 @@ export function Button({
   loading = false,
   disabled = false,
   danger = false,
+  label,
 }: {
   title: string;
+  /** Nome para o leitor de tela quando o texto visível é abreviado. */
+  label?: string;
   onPress: () => void;
   /** inverse: branco com texto azul, sobre um bloco azul. */
   variant?: 'primary' | 'secondary' | 'text' | 'inverse';
@@ -42,7 +45,7 @@ export function Button({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={title}
+      accessibilityLabel={label ?? title}
       accessibilityState={{ disabled: blocked, busy: loading }}
       disabled={blocked}
       onPress={onPress}

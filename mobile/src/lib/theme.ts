@@ -1,4 +1,3 @@
- 
 import { Platform, useColorScheme } from 'react-native';
 
 // Ritmo: noite azulada no escuro (o tema principal) e gelo no claro, só azuis.
@@ -93,8 +92,18 @@ export const FONT_ASSETS = {
 // Escala de texto: os únicos 6 estilos de texto das telas. A família já define o peso,
 // então nenhum estilo leva fontWeight (no Android, peso + família custom troca a fonte).
 export const type = {
-  largeTitle: { fontFamily: fonts.display, fontSize: 34, lineHeight: 38, letterSpacing: -0.6 },
-  title: { fontFamily: fonts.display, fontSize: 22, lineHeight: 28, letterSpacing: -0.3 },
+  largeTitle: {
+    fontFamily: fonts.display,
+    fontSize: 34,
+    lineHeight: 38,
+    letterSpacing: -0.6,
+  },
+  title: {
+    fontFamily: fonts.display,
+    fontSize: 22,
+    lineHeight: 28,
+    letterSpacing: -0.3,
+  },
   headline: { fontFamily: fonts.textSemibold, fontSize: 17, lineHeight: 22 },
   body: { fontFamily: fonts.text, fontSize: 17, lineHeight: 24 },
   callout: { fontFamily: fonts.text, fontSize: 15, lineHeight: 20 },
@@ -103,7 +112,12 @@ export const type = {
 
 // Números grandes, lidos de relance (peso, calorias, séries, missões).
 export const numberType = {
-  xl: { fontFamily: fonts.number, fontSize: 96, lineHeight: 96, letterSpacing: -1.5 },
+  xl: {
+    fontFamily: fonts.number,
+    fontSize: 96,
+    lineHeight: 96,
+    letterSpacing: -1.5,
+  },
   l: { fontFamily: fonts.number, fontSize: 42, lineHeight: 46 },
   m: { fontFamily: fonts.number, fontSize: 26, lineHeight: 30 },
 } as const;
@@ -119,7 +133,13 @@ export const labelType = {
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 
-export const radius = { sm: 10, md: 16, lg: 24, button: 18, full: 999 } as const;
+export const radius = {
+  sm: 10,
+  md: 16,
+  lg: 24,
+  button: 18,
+  full: 999,
+} as const;
 
 // Tamanho dos ícones, alinhado à escala de texto.
 export const iconSize = { sm: 17, md: 22, lg: 34 } as const;
@@ -130,7 +150,12 @@ export const touchTarget = 44;
 // Sombra leve só no claro; no escuro o card já se destaca do fundo preto.
 export const shadow = {
   card: Platform.select({
-    ios: { shadowColor: '#000000', shadowOpacity: 0.06, shadowRadius: 12, shadowOffset: { width: 0, height: 2 } },
+    ios: {
+      shadowColor: '#000000',
+      shadowOpacity: 0.06,
+      shadowRadius: 12,
+      shadowOffset: { width: 0, height: 2 },
+    },
     default: { elevation: 2 },
   }),
   none: {},

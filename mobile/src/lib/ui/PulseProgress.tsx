@@ -43,7 +43,14 @@ export function PulseProgress({
             <Rect x={0} y={0} width={end} height={H} />
           </ClipPath>
         </Defs>
-        <Path d={d} fill="none" stroke={theme.line} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
+        <Path
+          d={d}
+          fill="none"
+          stroke={theme.line}
+          strokeWidth={3}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
         <Path
           d={d}
           fill="none"
@@ -53,7 +60,9 @@ export function PulseProgress({
           strokeLinejoin="round"
           clipPath="url(#feito)"
         />
-        {pct > 0 && pct < 100 ? <Circle cx={end} cy={34} r={5} fill={theme.ink} /> : null}
+        {pct > 0 && pct < 100 ? (
+          <Circle cx={end} cy={34} r={5} fill={theme.ink} />
+        ) : null}
       </Svg>
     </View>
   );
