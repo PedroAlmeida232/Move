@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import {
   dayTotals,
@@ -11,6 +11,7 @@ import {
   type MealInput,
 } from '../../src/domain/diet';
 import { formatInt, formatNumber } from '../../src/domain/format';
+import { dayLabel } from '../../src/domain/today';
 import {
   getMealHistory,
   getMeals,
@@ -18,8 +19,16 @@ import {
   type DayMeals,
   type Meal,
 } from '../../src/features/meal/api';
-import { GoalBar } from '../../src/features/meal/GoalBar';
-import { numberType, radius, space, type, useTheme } from '../../src/lib/theme';
+import {
+  fonts,
+  labelType,
+  numberType,
+  radius,
+  space,
+  touchTarget,
+  type,
+  useTheme,
+} from '../../src/lib/theme';
 import { todayKey } from '../../src/lib/time';
 import { ErrorText, Field } from '../../src/lib/ui';
 import { Button } from '../../src/lib/ui/Button';
@@ -44,13 +53,34 @@ const FIELDS: { key: keyof MealForm; label: string; numeric: boolean }[] = [
 ];
 
 export default function Dieta() {
+  const theme = useTheme();
   const [today] = useState(todayKey);
   const day = useResource(() => getMeals(today));
   // Histórico para "Recentes" na folha. Se falhar, a folha só não mostra a seção.
   const history = useResource(async () => (await getMealHistory()).meals);
   const [open, setOpen] = useState(false);
+  const [repeating, setRepeating] = useState(false);
+  const [repeatError, setRepeatError] = useState(false);
   const recents =
     history.state.status === 'ready' ? recentMeals(history.state.data) : [];
+
+  function added(meal: Meal) {
+    day.update((d) => ({ ...d, meals: [...d.meals, meal] }));
+    history.update((list) => [...list, meal]);
+  }
+
+  async function repeat(meal: MealInput) {
+    if (repeating) return;
+    setRepeatError(false);
+    setRepeating(true);
+    try {
+      added(await postMeal({ ...meal, date: today }));
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    } catch {
+      setRepeatError(true);
+    }
+    setRepeating(false);
+  }
 
   let content;
   if (day.state.status === 'loading') {
@@ -72,16 +102,20 @@ export default function Dieta() {
     content = (
       <>
         <Summary data={data} />
-        <Button title="Adicionar refeição" onPress={() => setOpen(true)} />
+        <Recents meals={recents} onPick={repeat} />
+        {repeatError ? (
+          <ErrorText>
+            Não foi possível repetir a refeição. Tente de novo.
+          </ErrorText>
+        ) : null}
         <MealList meals={data.meals} />
+        <Button title="Adicionar refeição" onPress={() => setOpen(true)} />
         <AddMealSheet
           visible={open}
           date={today}
-          recents={recents}
           onClose={() => setOpen(false)}
           onSaved={(meal) => {
-            day.update((d) => ({ ...d, meals: [...d.meals, meal] }));
-            history.update((list) => [...list, meal]);
+            added(meal);
             setOpen(false);
           }}
         />
@@ -89,7 +123,18 @@ export default function Dieta() {
     );
   }
 
-  return <Screen title="Dieta">{content}</Screen>;
+  return (
+    <Screen
+      title="Dieta"
+      headerRight={
+        <Text style={[labelType, { color: theme.muted }]}>
+          {dayLabel(today)}
+        </Text>
+      }
+    >
+      {content}
+    </Screen>
+  );
 }
 
 function Summary({ data }: { data: DayMeals }) {
@@ -160,28 +205,99 @@ function Summary({ data }: { data: DayMeals }) {
           />
         </View>
       </View>
-      <Card>
-        <GoalBar
-          label="Proteína"
-          value={totals.protein}
-          goal={data.goals.protein}
-          unit="g"
-        />
-        <GoalBar
-          label="Carboidratos"
-          value={totals.carbs}
-          goal={data.goals.carbs}
-          unit="g"
-          color={theme.r2}
-        />
-        <GoalBar
-          label="Gorduras"
-          value={totals.fat}
-          goal={data.goals.fat}
-          unit="g"
-          color={theme.r3}
-        />
-      </Card>
+      <View testID="macros" style={styles.macros}>
+        {[
+          {
+            label: 'Proteína',
+            name: 'Proteína',
+            value: totals.protein,
+            goal: data.goals.protein,
+            color: theme.action,
+          },
+          {
+            label: 'Carbo',
+            name: 'Carboidratos',
+            value: totals.carbs,
+            goal: data.goals.carbs,
+            color: theme.r2,
+          },
+          {
+            label: 'Gordura',
+            name: 'Gorduras',
+            value: totals.fat,
+            goal: data.goals.fat,
+            color: theme.r3,
+          },
+        ].map((m) => (
+          <View
+            key={m.name}
+            {...percentA11y(m.name, goalPct(m.value, m.goal))}
+            style={styles.macro}
+          >
+            <View style={styles.macroHead}>
+              <View style={[styles.macroDot, { backgroundColor: m.color }]} />
+              <Text style={[styles.caption, { color: theme.muted }]}>
+                {m.label}
+              </Text>
+            </View>
+            <Text style={[styles.macroValue, { color: theme.ink }]}>
+              {Math.round(m.value)}
+              <Text style={[styles.macroGoal, { color: theme.muted }]}>
+                {' '}
+                / {Math.round(m.goal)} g
+              </Text>
+            </Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+function Recents({
+  meals,
+  onPick,
+}: {
+  meals: MealInput[];
+  onPick: (meal: MealInput) => void;
+}) {
+  const theme = useTheme();
+  if (meals.length === 0) return null;
+  return (
+    <View style={styles.section}>
+      <Text
+        accessibilityRole="header"
+        style={[labelType, { color: theme.muted }]}
+      >
+        Repetir com um toque
+      </Text>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        accessibilityLabel="Refeições recentes"
+        contentContainerStyle={styles.chips}
+      >
+        {meals.map((meal) => (
+          <Pressable
+            key={meal.name}
+            accessibilityRole="button"
+            accessibilityLabel={`Repetir ${meal.name}, ${Math.round(meal.kcal)} kcal`}
+            onPress={() => onPick(meal)}
+            style={({ pressed }) => [
+              styles.chip,
+              {
+                backgroundColor: theme.card,
+                borderColor: theme.line,
+                opacity: pressed ? 0.7 : 1,
+              },
+            ]}
+          >
+            <Text style={[styles.chipText, { color: theme.ink }]}>
+              {meal.name} · {Math.round(meal.kcal)}
+            </Text>
+          </Pressable>
+        ))}
+      </ScrollView>
     </View>
   );
 }
@@ -201,7 +317,7 @@ function MealList({ meals }: { meals: DayMeals['meals'] }) {
     <View style={styles.section}>
       <Text
         accessibilityRole="header"
-        style={[styles.sectionTitle, { color: theme.ink }]}
+        style={[labelType, { color: theme.muted }]}
       >
         Refeições de hoje
       </Text>
@@ -222,17 +338,14 @@ function MealList({ meals }: { meals: DayMeals['meals'] }) {
 function AddMealSheet({
   visible,
   date,
-  recents,
   onClose,
   onSaved,
 }: {
   visible: boolean;
   date: string;
-  recents: MealInput[];
   onClose: () => void;
   onSaved: (meal: Meal) => void;
 }) {
-  const theme = useTheme();
   const [form, setForm] = useState<MealForm>(EMPTY);
   const [errors, setErrors] = useState<Partial<Record<keyof MealForm, string>>>(
     {},
@@ -247,7 +360,7 @@ function AddMealSheet({
     onClose();
   }
 
-  async function post(meal: MealInput) {
+  async function post(meal: MealInput & { name: string }) {
     setSaveError(false);
     setBusy(true);
     try {
@@ -271,32 +384,6 @@ function AddMealSheet({
 
   return (
     <Sheet visible={visible} title="Nova refeição" onClose={close}>
-      {recents.length > 0 ? (
-        <View accessibilityLabel="Refeições recentes" style={styles.section}>
-          <Text
-            accessibilityRole="header"
-            style={[styles.caption, { color: theme.muted }]}
-          >
-            Recentes
-          </Text>
-          <Card>
-            {recents.map((meal) => (
-              <ListRow
-                key={meal.name}
-                icon="refresh-outline"
-                title={meal.name}
-                value={`${Math.round(meal.kcal)} kcal`}
-                onPress={() => {
-                  if (!busy) post(meal);
-                }}
-              />
-            ))}
-          </Card>
-          <Text style={[styles.caption, { color: theme.muted }]}>
-            Ou digite uma nova
-          </Text>
-        </View>
-      ) : null}
       {FIELDS.map(({ key, label, numeric }) => (
         <Field
           key={key}
@@ -336,6 +423,20 @@ const styles = StyleSheet.create({
     paddingVertical: space.sm,
   },
   section: { gap: space.sm },
-  sectionTitle: { ...type.title },
+  macros: { flexDirection: 'row', gap: space.md },
+  macro: { flex: 1, gap: space.xs },
+  macroHead: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  macroDot: { width: 8, height: 8, borderRadius: radius.full },
+  macroValue: { ...numberType.m },
+  macroGoal: { ...type.callout },
+  chips: { gap: space.sm },
+  chip: {
+    minHeight: touchTarget,
+    justifyContent: 'center',
+    paddingHorizontal: space.lg,
+    borderRadius: radius.full,
+    borderWidth: 1,
+  },
+  chipText: { ...type.callout, fontFamily: fonts.textMedium },
   caption: { ...type.caption },
 });
