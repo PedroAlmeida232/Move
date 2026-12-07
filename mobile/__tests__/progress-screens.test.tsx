@@ -124,6 +124,66 @@ const rotas = {
   '(abas)/outra': () => <Text>Outra tela</Text>,
 };
 
+const mockPush = jest.fn();
+jest.mock('expo-router', () => ({
+  ...jest.requireActual('expo-router'),
+  useRouter: () => ({ push: mockPush }),
+}));
+
+describe('Progresso no layout do design', () => {
+  it('o XP fica no topo e os números em três blocos', async () => {
+    historico({ sessions: treinos(10), meals: 7, weights: 1 });
+    await renderRouter(rotas, { initialUrl: '/' });
+
+    expect(await screen.findByText('650 XP')).toBeOnTheScreen();
+    expect(screen.getByText('dias seguidos')).toBeOnTheScreen();
+    expect(screen.getByText('recorde')).toBeOnTheScreen();
+    expect(screen.getByText('treinos')).toBeOnTheScreen();
+  });
+
+  it('o card de peso mostra o peso atual e a variação em 90 dias, e abre a aba Peso', async () => {
+    historico();
+    mocks.weights.mockResolvedValue([
+      { date: '2026-08-01', kg: 90, waistCm: null },
+      { date: '2026-10-01', kg: 82, waistCm: null },
+      { date: '2026-11-19', kg: 81.2, waistCm: null },
+    ]);
+    const user = userEvent.setup();
+    await renderRouter(rotas, { initialUrl: '/' });
+
+    const card = await screen.findByRole('button', {
+      name: 'Peso atual: 81,2 kg. −0,8 kg em 90 dias',
+    });
+    expect(within(card).getByText('−0,8 kg em 90 dias')).toBeOnTheScreen();
+    await user.press(card);
+    expect(mockPush).toHaveBeenCalledWith('/peso');
+  });
+
+  it('sem peso registrado, o card convida a registrar', async () => {
+    historico();
+    await renderRouter(rotas, { initialUrl: '/' });
+
+    expect(
+      await screen.findByRole('button', {
+        name: 'Peso: registre o primeiro na aba Peso',
+      }),
+    ).toBeOnTheScreen();
+  });
+
+  it('as conquistas aparecem em grade de quatro, com o nome embaixo', async () => {
+    historico();
+    await renderRouter(rotas, { initialUrl: '/' });
+
+    const bloqueada = await screen.findByLabelText(/^10 treinos\. Bloqueada/);
+    expect(bloqueada).toHaveStyle({ width: '22%' });
+    expect(
+      within(bloqueada).getByText('10 treinos', {
+        includeHiddenElements: true,
+      }),
+    ).toBeTruthy();
+  });
+});
+
 describe('tela Progresso', () => {
   it('a barra de nível reflete o XP calculado pelas funções puras', async () => {
     // 10 treinos × (10 + 50) = 600; 7 refeições × 5 = 35; 1 peso = 15 → 650 XP
@@ -136,7 +196,7 @@ describe('tela Progresso', () => {
     expect(
       screen.getByRole('progressbar', { name: 'Progresso do nível' }),
     ).toHaveAccessibilityValue({ now: 10 });
-    expect(screen.getByText('Faltam 1.350 XP para Focado')).toBeOnTheScreen();
+    expect(screen.getByText('1.350 XP para Focado')).toBeOnTheScreen();
   });
 
   it('mostra a sequência atual, o recorde e os treinos completos', async () => {
@@ -158,7 +218,7 @@ describe('tela Progresso', () => {
       await screen.findByRole('header', { name: 'Iniciante' }),
     ).toBeOnTheScreen();
     expect(screen.getByLabelText('Sequência atual: 0 dias')).toBeOnTheScreen();
-    expect(screen.getByText('Conquistas 0/8')).toBeOnTheScreen();
+    expect(screen.getByText('Conquistas · 0 de 8')).toBeOnTheScreen();
     expect(screen.getAllByLabelText(/Bloqueada\./)).toHaveLength(8);
   });
 
@@ -184,7 +244,7 @@ describe('tela Progresso', () => {
     });
     await renderRouter(rotas, { initialUrl: '/' });
 
-    expect(await screen.findByText('Conquistas 1/8')).toBeOnTheScreen();
+    expect(await screen.findByText('Conquistas · 1 de 8')).toBeOnTheScreen();
     expect(
       screen.getByLabelText(
         'Primeiro treino. Desbloqueada em 20/11. Conclua um treino completo',
@@ -237,7 +297,7 @@ describe('tela Progresso', () => {
     await testRouter.navigate('/outra');
     await testRouter.navigate('/');
 
-    expect(await screen.findByText('Conquistas 1/8')).toBeOnTheScreen();
+    expect(await screen.findByText('Conquistas · 1 de 8')).toBeOnTheScreen();
     expect(screen.getByText('Desbloqueada em 20/11')).toBeOnTheScreen();
   });
 
