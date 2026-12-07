@@ -22,8 +22,11 @@ type Provider = 'apple' | 'google';
  */
 export function SocialButtons({
   beforeStart,
+  divider = true,
 }: {
   beforeStart?: () => boolean;
+  /** A linha "ou" acima dos botões; a tela de boas-vindas não usa. */
+  divider?: boolean;
 }) {
   const theme = useTheme();
   const { signInWithApple, signInWithGoogle } = useAuth();
@@ -47,11 +50,15 @@ export function SocialButtons({
 
   return (
     <View style={styles.stack}>
-      <View style={styles.divider}>
-        <View style={[styles.line, { backgroundColor: theme.sep }]} />
-        <Text style={{ color: theme.muted, fontFamily: fonts.native }}>ou</Text>
-        <View style={[styles.line, { backgroundColor: theme.sep }]} />
-      </View>
+      {divider ? (
+        <View style={styles.divider}>
+          <View style={[styles.line, { backgroundColor: theme.sep }]} />
+          <Text style={{ color: theme.muted, fontFamily: fonts.native }}>
+            ou
+          </Text>
+          <View style={[styles.line, { backgroundColor: theme.sep }]} />
+        </View>
+      ) : null}
       {Platform.OS === 'ios' ? (
         <SocialButton
           title="Continuar com Apple"

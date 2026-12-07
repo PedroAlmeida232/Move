@@ -139,7 +139,7 @@ export default function CriarConta() {
       />
       <TextLink
         title="Já tenho conta"
-        onPress={() => router.replace('/entrar')}
+        onPress={() => router.replace('/entrar-com-email')}
       />
     </AuthScreen>
   );

@@ -78,7 +78,7 @@ export default function RecuperarSenha() {
       <PrimaryButton title="Enviar link" onPress={submit} busy={busy} />
       <TextLink
         title="Voltar para entrar"
-        onPress={() => router.replace('/entrar')}
+        onPress={() => router.replace('/entrar-com-email')}
       />
     </AuthScreen>
   );
