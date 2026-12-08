@@ -1,6 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { Tabs } from 'expo-router';
 
+import { tabScreenOptions, useReducedMotion } from '../../src/lib/motion';
 import { FloatingTabBar } from '../../src/lib/ui/FloatingTabBar';
 import { type IconName } from '../../src/lib/ui/Icon';
 
@@ -27,6 +28,7 @@ const ABAS = [
 ] as const;
 
 export default function TabsLayout() {
+  const reduced = useReducedMotion();
   return (
     <Tabs
       screenListeners={{
@@ -35,7 +37,7 @@ export default function TabsLayout() {
         },
       }}
       tabBar={(props) => <FloatingTabBar {...props} icon={tabIcon} />}
-      screenOptions={{ headerShown: false }}
+      screenOptions={{ headerShown: false, ...tabScreenOptions(reduced) }}
     >
       {ABAS.map((aba) => (
         <Tabs.Screen

@@ -45,3 +45,52 @@ export function useAppear(ms: number = duration.base) {
   }, [reduced, ms, value]);
   return value;
 }
+
+type TabSceneProps = { current: { progress: Animated.Value } };
+
+/**
+ * Troca de aba do Ritmo: a tela nova desliza pouco (24 px) do lado da aba
+ * tocada e cresce de 98% para 100%; a antiga some na primeira parte do
+ * caminho, então as duas nunca aparecem misturadas.
+ */
+export function forTabShift({ current }: TabSceneProps) {
+  const { progress } = current;
+  return {
+    sceneStyle: {
+      opacity: progress.interpolate({
+        inputRange: [-1, -0.7, 0, 0.7, 1],
+        outputRange: [0, 0, 1, 0, 0],
+      }),
+      transform: [
+        {
+          translateX: progress.interpolate({
+            inputRange: [-1, 0, 1],
+            outputRange: [-24, 0, 24],
+          }),
+        },
+        {
+          scale: progress.interpolate({
+            inputRange: [-1, 0, 1],
+            outputRange: [0.98, 1, 0.98],
+          }),
+        },
+      ],
+    },
+  };
+}
+
+/** Curva da troca de aba: começa rápida e pousa devagar (ease-out quint). */
+export const tabTransition = {
+  animation: 'timing' as const,
+  config: { duration: duration.base, easing: Easing.bezier(0.22, 1, 0.36, 1) },
+};
+
+/** Opções das abas; com Reduzir movimento (ou sem resposta ainda) a troca é direta. */
+export function tabScreenOptions(reduced: boolean | null) {
+  if (reduced !== false) return { animation: 'none' as const };
+  return {
+    animation: 'shift' as const,
+    sceneStyleInterpolator: forTabShift,
+    transitionSpec: tabTransition,
+  };
+}

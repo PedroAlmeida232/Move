@@ -2,6 +2,7 @@ import { BlurView } from 'expo-blur';
 import type { Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
 import {
+  LayoutAnimation,
   Pressable,
   StyleSheet,
   Text,
@@ -10,6 +11,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useReducedMotion } from '../motion';
 import { radius, space, type, useTheme } from '../theme';
 import { Icon, type IconName } from './Icon';
 
@@ -23,6 +25,16 @@ type BottomTabBarProps = Parameters<
 
 const BAR_HEIGHT = 68;
 const ITEM = 52;
+
+const PILL_SPRING = {
+  duration: 380,
+  update: { type: LayoutAnimation.Types.spring, springDamping: 0.78 },
+  create: {
+    type: LayoutAnimation.Types.easeOut,
+    property: LayoutAnimation.Properties.opacity,
+    duration: 200,
+  },
+};
 
 /**
  * Barra de abas do Ritmo: uma pílula de vidro que flutua sobre o conteúdo.
@@ -41,6 +53,7 @@ export function FloatingTabBar({
   const theme = useTheme();
   const dark = useColorScheme() === 'dark';
   const insets = useSafeAreaInsets();
+  const reduced = useReducedMotion();
   return (
     <View
       pointerEvents="box-none"
@@ -66,7 +79,10 @@ export function FloatingTabBar({
                 target: route.key,
                 canPreventDefault: true,
               });
-              if (!focused && !event.defaultPrevented) navigateToTab(route.key);
+              if (focused || event.defaultPrevented) return;
+              // A pílula azul se estica até a aba nova com uma mola curta.
+              if (reduced === false) LayoutAnimation.configureNext(PILL_SPRING);
+              navigateToTab(route.key);
             };
             return (
               <Pressable
