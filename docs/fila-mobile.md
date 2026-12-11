@@ -46,3 +46,13 @@ Design aprovado: https://claude.ai/artifact/42qqU3muoJxeNxNdqwz5se
 - [x] **R01** · [MOB] Base do Ritmo: cores, fontes, logo e ícone · `feature/ritmo-tokens` · depende: —
 - [x] **R02** · [MOB] Componentes Ritmo e barra de abas flutuante · `feature/ritmo-components` · depende: R01
 - [x] **R03** · [MOB] Telas no Ritmo (Hoje, Plano, Treino, Dieta, Peso, Progresso, Entrar, Ajustes) · `feature/ritmo-<tela>` · depende: R02
+
+## Sprint 9 · Primeiro acesso
+
+Design: canvas "Move · Nova identidade e telas", grupos "Primeiro acesso · depois de criar a conta" e "Editar perfil · Ajustes › Perfil". As telas esperam o endpoint de perfil do backend (decisão do Pedro em 11/12: nada de guardar as respostas no aparelho).
+
+- [x] **O01** · [MOB] Contas do primeiro acesso: metas (calorias, proteína, água), semanas até o peso desejado, divisão recomendada e montagem do plano · `feature/onboarding-contas` · depende: —
+- [ ] **O02** · [MOB] Telas do primeiro acesso (boas-vindas, 9 perguntas, previsão, montando, plano pronto; "Pular" em todas). Ao concluir: `PUT /api/v1/plan`, `PUT /api/v1/meals/goals`, peso inicial e o perfil · `feature/primeiro-acesso` · depende: O01 e o endpoint de perfil (backend)
+- [ ] **O03** · [MOB] Editar perfil em Ajustes, com metas automáticas ou manuais e "Salvar e refazer o plano" · `feature/editar-perfil` · depende: O02
+
+**Pedido para o backend (Pedro, repassar à fila do backend):** `GET` e `PUT /api/v1/me/profile` com objetivo (`perder`, `ganhar`, `forca`, `condicionamento`, `saude`), sexo biológico (`f`, `m`), idade, altura em cm, peso desejado em kg, ritmo (`tranquilo`, `moderado`, `acelerado`), dia a dia (`sentado`, `misto`, `ativo`), experiência (`iniciante`, `basico`, `intermediario`, `avancado`), local (`academia`, `casa-equip`, `casa-livre`, `livre`), equipamentos (lista), dias de treino (0 = domingo), minutos por treino (30, 45, 60, 90), divisão (`auto`, `corpo`, `supinf`, `ppl`, `grupo`), dores (`pescoco`, `ombro`, `lombar`, `punho`, `quadril`, `joelho`), metas automáticas ou manuais e a data em que o primeiro acesso foi concluído ou pulado (`GET` sem perfil devolve 404 ou vazio para o app mostrar o onboarding). Tabela nova com RLS, entra na exportação e é apagada com a conta. São dados de saúde sensíveis.
