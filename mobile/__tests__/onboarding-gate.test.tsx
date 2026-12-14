@@ -6,6 +6,7 @@ import { Text } from 'react-native';
 
 import RootLayout from '../app/_layout';
 import PrimeiroAcesso from '../app/primeiro-acesso';
+import { useOnboarding } from '../src/features/onboarding/OnboardingGate';
 import {
   getOnboardingStatus,
   skipOnboarding,
@@ -23,7 +24,14 @@ const rotas = {
   _layout: RootLayout,
   'primeiro-acesso': PrimeiroAcesso,
   '(tabs)/_layout': () => <Stack />,
-  '(tabs)/index': () => <Text>Tela Hoje</Text>,
+  '(tabs)/index': function Hoje() {
+    const { restart } = useOnboarding();
+    return (
+      <Text accessibilityRole="button" onPress={restart}>
+        Tela Hoje
+      </Text>
+    );
+  },
   '(auth)/_layout': () => <Stack />,
   '(auth)/entrar': () => <Text>Tela Entrar</Text>,
 };
@@ -74,6 +82,13 @@ describe('portão do primeiro acesso', () => {
       }),
     );
     expect(await screen.findByText('Tela Hoje')).toBeOnTheScreen();
+  });
+
+  it('refazer o questionário volta ao primeiro acesso', async () => {
+    status.mockResolvedValue('feito');
+    await abrir();
+    await userEvent.press(await screen.findByText('Tela Hoje'));
+    expect(await screen.findByText('Agora, o seu ritmo.')).toBeOnTheScreen();
   });
 
   it('sem sessão, não consulta o perfil', async () => {

@@ -10,16 +10,17 @@ import {
 import { getOnboardingStatus, type OnboardingStatus } from './api';
 
 type GateStatus = OnboardingStatus | 'carregando';
-type Gate = { status: GateStatus; finish: () => void };
+type Gate = { status: GateStatus; finish: () => void; restart: () => void };
 
 const OnboardingContext = createContext<Gate>({
   status: 'feito',
   finish: () => {},
+  restart: () => {},
 });
 
 export const OnboardingProvider = OnboardingContext.Provider;
 
-/** Para a tela do primeiro acesso avisar que acabou (concluiu ou pulou). */
+/** Para o primeiro acesso avisar que acabou e para o Perfil reabri-lo. */
 export function useOnboarding() {
   return useContext(OnboardingContext);
 }
@@ -47,11 +48,18 @@ export function useOnboardingGate(uid: string | null): Gate {
     if (uid) setState({ uid, status: 'feito' });
   }, [uid]);
 
+  const restart = useCallback(() => {
+    if (uid) setState({ uid, status: 'pendente' });
+  }, [uid]);
+
   const status: GateStatus = !uid
     ? 'feito'
     : state?.uid === uid
       ? state.status
       : 'carregando';
 
-  return useMemo(() => ({ status, finish }), [status, finish]);
+  return useMemo(
+    () => ({ status, finish, restart }),
+    [status, finish, restart],
+  );
 }

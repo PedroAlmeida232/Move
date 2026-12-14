@@ -32,6 +32,14 @@ function Navigator() {
               }}
             />
             <Stack.Screen
+              name="perfil"
+              options={{
+                headerShown: true,
+                title: 'Perfil',
+                headerBackTitle: 'Ajustes',
+              }}
+            />
+            <Stack.Screen
               name="ajustes"
               options={{
                 headerShown: true,
