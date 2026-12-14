@@ -1,4 +1,9 @@
-import { formatInt, formatNumber, shortDate } from '../../src/domain/format';
+import {
+  dayMonth,
+  formatInt,
+  formatNumber,
+  shortDate,
+} from '../../src/domain/format';
 
 describe('formatNumber', () => {
   it('usa vírgula e no máximo uma casa decimal', () => {
@@ -23,5 +28,12 @@ describe('formatInt', () => {
     expect(formatInt(999.6)).toBe('1.000');
     expect(formatInt(85)).toBe('85');
     expect(formatInt(1234567)).toBe('1.234.567');
+  });
+});
+
+describe('dayMonth', () => {
+  it('escreve o dia e o mês abreviado', () => {
+    expect(dayMonth('2027-03-09')).toBe('9 mar');
+    expect(dayMonth('2026-12-14')).toBe('14 dez');
   });
 });
