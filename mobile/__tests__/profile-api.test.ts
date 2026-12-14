@@ -113,7 +113,9 @@ describe('saveProfile', () => {
       '/api/v1/meals/goals',
       '/api/v1/me/profile',
     ]);
-    expect(corpo(0).days.map((d: { weekday: number }) => d.weekday)).toEqual([1, 4]);
+    expect(corpo(0).days.map((d: { weekday: number }) => d.weekday)).toEqual([
+      1, 4,
+    ]);
     expect(corpo(1)).toEqual({ kcal: 2100, proteinG: 160 });
     expect(corpo(2)).toMatchObject({
       onboarding: 'concluido',
@@ -130,7 +132,12 @@ describe('saveProfile', () => {
       '/api/v1/me/profile',
     ]);
     expect(corpo(0)).toEqual({ kcal: 1800, proteinG: 165 });
-    expect(corpo(1).goals).toEqual({ auto: true, kcal: 1800, proteinG: 165, waterL: 2.9 });
+    expect(corpo(1).goals).toEqual({
+      auto: true,
+      kcal: 1800,
+      proteinG: 165,
+      waterL: 2.9,
+    });
   });
 
   it('falha vira exceção', async () => {

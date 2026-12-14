@@ -21,7 +21,9 @@ describe('Perfil em Ajustes', () => {
   it('a linha Perfil abre a edição do perfil', async () => {
     await renderScreen(<Ajustes />);
     await userEvent.press(
-      screen.getByRole('button', { name: 'Perfil, Objetivo, medidas e treino' }),
+      screen.getByRole('button', {
+        name: 'Perfil, Objetivo, medidas e treino',
+      }),
     );
     expect(router.push).toHaveBeenCalledWith('/perfil');
   });

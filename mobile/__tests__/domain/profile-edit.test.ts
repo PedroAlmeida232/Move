@@ -4,6 +4,7 @@ import {
   changesPlan,
   resolveGoals,
   sameGoals,
+  withGoal,
 } from '../../src/domain/profile-edit';
 import { dailyGoals, type Profile } from '../../src/domain/profile';
 
@@ -28,13 +29,12 @@ const base: Profile = {
 describe('changedKeys', () => {
   it('lista os campos que mudaram, comparando listas pelo conteúdo', () => {
     expect(changedKeys(base, { ...base })).toEqual([]);
-    expect(changedKeys(base, { ...base, age: 30, days: [1, 2, 4, 5] })).toEqual([
-      'age',
-    ]);
-    expect(changedKeys(base, { ...base, limits: ['joelho'], minutes: 45 })).toEqual([
-      'minutes',
-      'limits',
-    ]);
+    expect(changedKeys(base, { ...base, age: 30, days: [1, 2, 4, 5] })).toEqual(
+      ['age'],
+    );
+    expect(
+      changedKeys(base, { ...base, limits: ['joelho'], minutes: 45 }),
+    ).toEqual(['minutes', 'limits']);
   });
 });
 
@@ -50,7 +50,8 @@ describe('changesPlan', () => {
       { split: 'ppl' },
       { limits: ['ombro'] },
     ];
-    for (const m of muda) expect(changesPlan(base, { ...base, ...m })).toBe(true);
+    for (const m of muda)
+      expect(changesPlan(base, { ...base, ...m })).toBe(true);
   });
 
   it('medidas, ritmo, dia a dia e peso desejado só mudam as metas', () => {
@@ -62,7 +63,8 @@ describe('changesPlan', () => {
       { activity: 'ativo' },
       { targetKg: 75 },
     ];
-    for (const m of naoMuda) expect(changesPlan(base, { ...base, ...m })).toBe(false);
+    for (const m of naoMuda)
+      expect(changesPlan(base, { ...base, ...m })).toBe(false);
   });
 });
 
@@ -74,7 +76,9 @@ describe('resolveGoals', () => {
   });
 
   it('no manual, usa calorias e proteína da pessoa; a água segue a conta', () => {
-    expect(resolveGoals(base, { auto: false, kcal: 2200, proteinG: 150 })).toEqual({
+    expect(
+      resolveGoals(base, { auto: false, kcal: 2200, proteinG: 150 }),
+    ).toEqual({
       kcal: 2200,
       proteinG: 150,
       waterL: dailyGoals(base).waterL,
@@ -85,7 +89,10 @@ describe('resolveGoals', () => {
 describe('sameGoals', () => {
   it('dois automáticos são iguais, seja qual for o número guardado', () => {
     expect(
-      sameGoals({ auto: true, kcal: 1, proteinG: 1 }, { auto: true, kcal: 2, proteinG: 2 }),
+      sameGoals(
+        { auto: true, kcal: 1, proteinG: 1 },
+        { auto: true, kcal: 2, proteinG: 2 },
+      ),
     ).toBe(true);
   });
 
@@ -103,5 +110,24 @@ describe('canSave', () => {
     expect(canSave(base)).toBe(true);
     expect(canSave({ ...base, days: [] })).toBe(false);
     expect(canSave({ ...base, targetKg: 90 })).toBe(false);
+  });
+});
+
+describe('withGoal', () => {
+  it('troca o objetivo e sugere o peso desejado a partir do peso de hoje', () => {
+    expect(withGoal(base, 'ganhar')).toEqual({
+      ...base,
+      goal: 'ganhar',
+      targetKg: 88,
+    });
+    expect(withGoal(base, 'saude')).toEqual({
+      ...base,
+      goal: 'saude',
+      targetKg: 84,
+    });
+  });
+
+  it('manter o mesmo objetivo não mexe no peso desejado', () => {
+    expect(withGoal(base, 'perder')).toBe(base);
   });
 });

@@ -1,4 +1,9 @@
-import { screen, userEvent, waitFor, within } from '@testing-library/react-native';
+import {
+  screen,
+  userEvent,
+  waitFor,
+  within,
+} from '@testing-library/react-native';
 
 import Perfil from '../app/perfil';
 import type { Profile } from '../src/domain/profile';
@@ -88,13 +93,21 @@ describe('Perfil', () => {
     salvar.mockResolvedValue(undefined);
     await abrir();
     await user.press(linha(/^Objetivo,/));
-    expect(within(folha()).getByText('Mudar isso refaz o seu plano de treino.')).toBeOnTheScreen();
-    await user.press(within(folha()).getByRole('radio', { name: /^Ganhar massa muscular/ }));
+    expect(
+      within(folha()).getByText('Mudar isso refaz o seu plano de treino.'),
+    ).toBeOnTheScreen();
+    await user.press(
+      within(folha()).getByRole('radio', { name: /^Ganhar massa muscular/ }),
+    );
     await user.press(within(folha()).getByRole('button', { name: 'Pronto' }));
 
     expect(linha(/^Objetivo, Ganhar massa muscular$/)).toBeOnTheScreen();
-    expect(screen.getByText(/Seu histórico e suas cargas continuam/)).toBeOnTheScreen();
-    await user.press(screen.getByRole('button', { name: 'Salvar e refazer o plano' }));
+    expect(
+      screen.getByText(/Seu histórico e suas cargas continuam/),
+    ).toBeOnTheScreen();
+    await user.press(
+      screen.getByRole('button', { name: 'Salvar e refazer o plano' }),
+    );
 
     expect(salvar).toHaveBeenCalledWith(
       { ...perfil, goal: 'ganhar', targetKg: 87.4 },
@@ -113,7 +126,9 @@ describe('Perfil', () => {
     await user.press(within(folha()).getByRole('button', { name: 'Aumentar' }));
     expect(within(folha()).getByText('30')).toBeOnTheScreen();
     await user.press(within(folha()).getByRole('button', { name: 'Pronto' }));
-    expect(screen.getByText('Suas metas do dia serão atualizadas.')).toBeOnTheScreen();
+    expect(
+      screen.getByText('Suas metas do dia serão atualizadas.'),
+    ).toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Salvar' }));
     expect(salvar).toHaveBeenCalledWith({ ...perfil, age: 30 }, auto, false);
     expect(await screen.findByText('Perfil salvo.')).toBeOnTheScreen();
@@ -133,7 +148,9 @@ describe('Perfil', () => {
   it('metas manuais: desliga o automático e ajusta calorias e proteína', async () => {
     salvar.mockResolvedValue(undefined);
     await abrir();
-    await user.press(screen.getByRole('switch', { name: 'Calcular metas automaticamente' }));
+    await user.press(
+      screen.getByRole('switch', { name: 'Calcular metas automaticamente' }),
+    );
     expect(screen.getByText('Definidas por você')).toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Aumentar 50 kcal' }));
     await user.press(screen.getByRole('button', { name: 'Diminuir 5 g' }));
@@ -157,7 +174,7 @@ describe('Perfil', () => {
     expect(screen.getByText('150')).toBeOnTheScreen();
   });
 
-  it('edita dias, dores, lugar com equipamentos, ritmo, peso desejado e o resto', async () => {
+  it('edita dias, dores, lugar com equipamentos, ritmo e peso desejado', async () => {
     salvar.mockResolvedValue(undefined);
     await abrir();
 
@@ -170,26 +187,58 @@ describe('Perfil', () => {
     await user.press(linha(/^Dores e lesões,/));
     await user.press(within(folha()).getByRole('button', { name: 'Ombro' }));
     await user.press(within(folha()).getByRole('button', { name: 'Pronto' }));
-    expect(linha(/^Dores e lesões, Ombro, Joelho$|^Dores e lesões, Joelho, Ombro$/)).toBeOnTheScreen();
+    expect(
+      linha(/^Dores e lesões, Ombro, Joelho$|^Dores e lesões, Joelho, Ombro$/),
+    ).toBeOnTheScreen();
     await user.press(linha(/^Dores e lesões,/));
     await user.press(within(folha()).getByRole('button', { name: 'Nenhuma' }));
     await user.press(within(folha()).getByRole('button', { name: 'Pronto' }));
     expect(linha(/^Dores e lesões, Nenhuma$/)).toBeOnTheScreen();
 
     await user.press(linha(/^Onde treina,/));
-    await user.press(within(folha()).getByRole('radio', { name: /^Em casa, com equipamentos/ }));
-    await user.press(within(folha()).getByRole('button', { name: 'Kettlebell' }));
+    await user.press(
+      within(folha()).getByRole('radio', {
+        name: /^Em casa, com equipamentos/,
+      }),
+    );
+    await user.press(
+      within(folha()).getByRole('button', { name: 'Kettlebell' }),
+    );
     await user.press(within(folha()).getByRole('button', { name: 'Pronto' }));
     expect(linha(/^Onde treina, Em casa$/)).toBeOnTheScreen();
 
     await user.press(linha(/^Ritmo,/));
-    await user.press(within(folha()).getByRole('radio', { name: /^Acelerado/ }));
+    await user.press(
+      within(folha()).getByRole('radio', { name: /^Acelerado/ }),
+    );
     await user.press(within(folha()).getByRole('button', { name: 'Pronto' }));
 
     await user.press(linha(/^Peso desejado,/));
     await user.press(within(folha()).getByRole('button', { name: 'Diminuir' }));
     await user.press(within(folha()).getByRole('button', { name: 'Pronto' }));
     expect(linha(/^Peso desejado, 77,5 kg$/)).toBeOnTheScreen();
+
+    await user.press(
+      screen.getByRole('button', { name: 'Salvar e refazer o plano' }),
+    );
+    expect(salvar).toHaveBeenCalledWith(
+      {
+        ...perfil,
+        place: 'casa-equip',
+        equipment: ['kettlebell'],
+        days: [4, 6],
+        limits: [],
+        pace: 'acelerado',
+        targetKg: 77.5,
+      },
+      auto,
+      true,
+    );
+  });
+
+  it('edita sexo, dia a dia, experiência, tempo e tipo de treino', async () => {
+    salvar.mockResolvedValue(undefined);
+    await abrir();
 
     for (const [row, option] of [
       [/^Sexo biológico,/, /^Feminino/],
@@ -203,21 +252,17 @@ describe('Perfil', () => {
       await user.press(within(folha()).getByRole('button', { name: 'Pronto' }));
     }
 
-    await user.press(screen.getByRole('button', { name: 'Salvar e refazer o plano' }));
+    await user.press(
+      screen.getByRole('button', { name: 'Salvar e refazer o plano' }),
+    );
     expect(salvar).toHaveBeenCalledWith(
       {
         ...perfil,
         sex: 'f',
         activity: 'ativo',
         level: 'avancado',
-        place: 'casa-equip',
-        equipment: ['kettlebell'],
-        days: [4, 6],
         minutes: 45,
         split: 'ppl',
-        limits: [],
-        pace: 'acelerado',
-        targetKg: 77.5,
       },
       auto,
       true,
@@ -230,8 +275,12 @@ describe('Perfil', () => {
     await user.press(within(folha()).getByRole('button', { name: 'Segunda' }));
     await user.press(within(folha()).getByRole('button', { name: 'Quinta' }));
     await user.press(within(folha()).getByRole('button', { name: 'Pronto' }));
-    expect(screen.getByText('Escolha ao menos um dia de treino.')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Salvar e refazer o plano' })).toBeDisabled();
+    expect(
+      screen.getByText('Escolha ao menos um dia de treino.'),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByRole('button', { name: 'Salvar e refazer o plano' }),
+    ).toBeDisabled();
   });
 
   it('se salvar falhar, avisa e mantém as mudanças', async () => {
@@ -241,13 +290,17 @@ describe('Perfil', () => {
     await user.press(within(folha()).getByRole('button', { name: 'Aumentar' }));
     await user.press(within(folha()).getByRole('button', { name: 'Pronto' }));
     await user.press(screen.getByRole('button', { name: 'Salvar' }));
-    expect(await screen.findByText('Não deu para salvar. Tente de novo.')).toBeOnTheScreen();
+    expect(
+      await screen.findByText('Não deu para salvar. Tente de novo.'),
+    ).toBeOnTheScreen();
     expect(linha(/^Idade, 30 anos$/)).toBeOnTheScreen();
   });
 
   it('"Refazer o questionário do início" reabre o primeiro acesso', async () => {
     await abrir();
-    await user.press(screen.getByRole('button', { name: 'Refazer o questionário do início' }));
+    await user.press(
+      screen.getByRole('button', { name: 'Refazer o questionário do início' }),
+    );
     expect(mockRestart).toHaveBeenCalled();
   });
 
@@ -255,7 +308,9 @@ describe('Perfil', () => {
     carregar.mockResolvedValue(null);
     await renderScreen(<Perfil />);
     expect(
-      await screen.findByText('Você ainda não respondeu o questionário do Move.'),
+      await screen.findByText(
+        'Você ainda não respondeu o questionário do Move.',
+      ),
     ).toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Responder agora' }));
     expect(mockRestart).toHaveBeenCalled();
@@ -265,7 +320,11 @@ describe('Perfil', () => {
     carregar.mockRejectedValueOnce(new Error('sem rede'));
     carregar.mockResolvedValueOnce({ profile: perfil, goals: auto });
     await renderScreen(<Perfil />);
-    await user.press(await screen.findByRole('button', { name: 'Tentar de novo' }));
-    await waitFor(() => expect(screen.getByText('Suas metas por dia')).toBeOnTheScreen());
+    await user.press(
+      await screen.findByRole('button', { name: 'Tentar de novo' }),
+    );
+    await waitFor(() =>
+      expect(screen.getByText('Suas metas por dia')).toBeOnTheScreen(),
+    );
   });
 });
