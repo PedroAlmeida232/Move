@@ -1,5 +1,6 @@
 import { getAuth, onAuthStateChanged } from '@react-native-firebase/auth';
 import { userEvent } from '@testing-library/react-native';
+import { Stack } from 'expo-router';
 import { act, renderRouter, screen } from 'expo-router/testing-library';
 import { Text } from 'react-native';
 
@@ -21,7 +22,9 @@ const status = getOnboardingStatus as jest.Mock;
 const rotas = {
   _layout: RootLayout,
   'primeiro-acesso': PrimeiroAcesso,
+  '(tabs)/_layout': () => <Stack />,
   '(tabs)/index': () => <Text>Tela Hoje</Text>,
+  '(auth)/_layout': () => <Stack />,
   '(auth)/entrar': () => <Text>Tela Entrar</Text>,
 };
 
@@ -66,13 +69,15 @@ describe('portão do primeiro acesso', () => {
     (skipOnboarding as jest.Mock).mockResolvedValue(undefined);
     await abrir();
     await userEvent.press(
-      await screen.findByRole('button', { name: /Agora não, só quero explorar/ }),
+      await screen.findByRole('button', {
+        name: /Agora não, só quero explorar/,
+      }),
     );
     expect(await screen.findByText('Tela Hoje')).toBeOnTheScreen();
   });
 
   it('sem sessão, não consulta o perfil', async () => {
-    await renderRouter(rotas, { initialUrl: '/' });
+    await renderRouter(rotas, { initialUrl: '/entrar' });
     await act(async () => emitir(null));
     expect(await screen.findByText('Tela Entrar')).toBeOnTheScreen();
     expect(status).not.toHaveBeenCalled();

@@ -6,6 +6,8 @@ import {
   chooseGoal,
   daysHint,
   initialAnswers,
+  minutesLabel,
+  placeText,
   nextStep,
   planSummary,
   prevStep,
@@ -128,7 +130,12 @@ describe('questionNumber', () => {
 
 describe('autoAdvances', () => {
   it('perguntas de um toque avançam sozinhas', () => {
-    for (const passo of ['objetivo', 'rotina', 'experiencia', 'treino'] as const)
+    for (const passo of [
+      'objetivo',
+      'rotina',
+      'experiencia',
+      'treino',
+    ] as const)
       expect(autoAdvances(passo, completas)).toBe(true);
   });
 
@@ -140,7 +147,13 @@ describe('autoAdvances', () => {
   });
 
   it('perguntas com mais de um campo esperam o Continuar', () => {
-    for (const passo of ['voce', 'peso', 'previsao', 'agenda', 'limites'] as const)
+    for (const passo of [
+      'voce',
+      'peso',
+      'previsao',
+      'agenda',
+      'limites',
+    ] as const)
       expect(autoAdvances(passo, completas)).toBe(false);
   });
 });
@@ -156,7 +169,9 @@ describe('canContinue', () => {
     expect(canContinue('rotina', vazias)).toBe(false);
     expect(canContinue('rotina', { ...vazias, activity: 'ativo' })).toBe(true);
     expect(canContinue('experiencia', vazias)).toBe(false);
-    expect(canContinue('experiencia', { ...vazias, level: 'basico' })).toBe(true);
+    expect(canContinue('experiencia', { ...vazias, level: 'basico' })).toBe(
+      true,
+    );
     expect(canContinue('local', vazias)).toBe(false);
     expect(canContinue('local', { ...vazias, place: 'livre' })).toBe(true);
     expect(canContinue('agenda', vazias)).toBe(false);
@@ -168,14 +183,16 @@ describe('canContinue', () => {
   it('o peso desejado precisa ir na direção do objetivo', () => {
     expect(canContinue('peso', completas)).toBe(true);
     expect(canContinue('peso', { ...completas, targetKg: 90 })).toBe(false);
-    expect(canContinue('peso', { ...completas, goal: 'saude', targetKg: 90 })).toBe(
-      true,
-    );
+    expect(
+      canContinue('peso', { ...completas, goal: 'saude', targetKg: 90 }),
+    ).toBe(true);
   });
 
   it('nos cuidados vale marcar um ponto ou "nenhuma dor"', () => {
     expect(canContinue('limites', vazias)).toBe(false);
-    expect(canContinue('limites', { ...vazias, limits: ['joelho'] })).toBe(true);
+    expect(canContinue('limites', { ...vazias, limits: ['joelho'] })).toBe(
+      true,
+    );
     expect(canContinue('limites', { ...vazias, noPain: true })).toBe(true);
   });
 
@@ -188,9 +205,18 @@ describe('canContinue', () => {
 describe('chooseGoal', () => {
   it('sugere 6 kg a menos para perder e 4 a mais para ganhar', () => {
     const a = { ...initialAnswers(), weightKg: 84 };
-    expect(chooseGoal(a, 'perder')).toMatchObject({ goal: 'perder', targetKg: 78 });
-    expect(chooseGoal(a, 'ganhar')).toMatchObject({ goal: 'ganhar', targetKg: 88 });
-    expect(chooseGoal(a, 'forca')).toMatchObject({ goal: 'forca', targetKg: 84 });
+    expect(chooseGoal(a, 'perder')).toMatchObject({
+      goal: 'perder',
+      targetKg: 78,
+    });
+    expect(chooseGoal(a, 'ganhar')).toMatchObject({
+      goal: 'ganhar',
+      targetKg: 88,
+    });
+    expect(chooseGoal(a, 'forca')).toMatchObject({
+      goal: 'forca',
+      targetKg: 84,
+    });
   });
 });
 
@@ -214,11 +240,17 @@ describe('toggleDay', () => {
 describe('toggleLimit e togglePain', () => {
   it('marcar um ponto tira o "nenhuma dor"', () => {
     const a = { ...initialAnswers(), noPain: true };
-    expect(toggleLimit(a, 'ombro')).toMatchObject({ limits: ['ombro'], noPain: false });
+    expect(toggleLimit(a, 'ombro')).toMatchObject({
+      limits: ['ombro'],
+      noPain: false,
+    });
   });
 
   it('tocar de novo no ponto desmarca', () => {
-    const a = { ...initialAnswers(), limits: ['ombro' as const, 'joelho' as const] };
+    const a = {
+      ...initialAnswers(),
+      limits: ['ombro' as const, 'joelho' as const],
+    };
     expect(toggleLimit(a, 'ombro').limits).toEqual(['joelho']);
   });
 
@@ -243,8 +275,24 @@ describe('daysHint', () => {
 describe('splitWeek', () => {
   it('mostra a letra do treino em cada dia, de segunda a domingo', () => {
     expect(WEEK_ORDER).toEqual([1, 2, 3, 4, 5, 6, 0]);
-    expect(splitWeek('supinf', [1, 2, 4, 5])).toEqual(['S', 'I', '', 'S', 'I', '', '']);
-    expect(splitWeek('ppl', [0, 1, 3])).toEqual(['E', '', 'P', '', '', '', 'L']);
+    expect(splitWeek('supinf', [1, 2, 4, 5])).toEqual([
+      'S',
+      'I',
+      '',
+      'S',
+      'I',
+      '',
+      '',
+    ]);
+    expect(splitWeek('ppl', [0, 1, 3])).toEqual([
+      'E',
+      '',
+      'P',
+      '',
+      '',
+      '',
+      'L',
+    ]);
   });
 });
 
@@ -256,14 +304,21 @@ describe('planSummary', () => {
     });
     expect(
       planSummary(
-        toProfile({ ...completas, days: [2], minutes: 90, place: 'casa-livre', split: 'grupo' })!,
+        toProfile({
+          ...completas,
+          days: [2],
+          minutes: 90,
+          place: 'casa-livre',
+          split: 'grupo',
+        })!,
       ),
     ).toEqual({
       title: 'Um grupo por dia',
       detail: '1 treino de 1h30 por semana, em casa, sem equipamentos',
     });
     expect(
-      planSummary(toProfile({ ...completas, minutes: 45, place: 'livre' })!).detail,
+      planSummary(toProfile({ ...completas, minutes: 45, place: 'livre' })!)
+        .detail,
     ).toBe('4 treinos de 45 min por semana, ao ar livre');
   });
 });
@@ -291,20 +346,43 @@ describe('toProfile', () => {
 
   it('só leva os equipamentos quando treina em casa com eles', () => {
     expect(
-      toProfile({ ...completas, place: 'academia', equipment: ['halteres'] })!.equipment,
+      toProfile({ ...completas, place: 'academia', equipment: ['halteres'] })!
+        .equipment,
     ).toEqual([]);
     expect(
-      toProfile({ ...completas, place: 'casa-equip', equipment: ['halteres'] })!.equipment,
+      toProfile({ ...completas, place: 'casa-equip', equipment: ['halteres'] })!
+        .equipment,
     ).toEqual(['halteres']);
   });
 
   it('sem peso desejado, a meta é o peso de hoje', () => {
-    expect(toProfile({ ...completas, goal: 'saude', targetKg: 90 })!.targetKg).toBe(84);
+    expect(
+      toProfile({ ...completas, goal: 'saude', targetKg: 90 })!.targetKg,
+    ).toBe(84);
   });
 
   it('devolve null quando falta resposta', () => {
-    for (const falta of ['goal', 'sex', 'activity', 'level', 'place', 'split'] as const)
+    for (const falta of [
+      'goal',
+      'sex',
+      'activity',
+      'level',
+      'place',
+      'split',
+    ] as const)
       expect(toProfile({ ...completas, [falta]: null })).toBeNull();
     expect(toProfile({ ...completas, days: [] })).toBeNull();
+  });
+});
+
+describe('minutesLabel e placeText', () => {
+  it('escrevem o tempo e o lugar do treino', () => {
+    expect([30, 45, 60, 90].map((m) => minutesLabel(m as 30))).toEqual([
+      '30 min',
+      '45 min',
+      '1 h',
+      '1h30',
+    ]);
+    expect(placeText('casa-equip')).toBe('em casa');
   });
 });

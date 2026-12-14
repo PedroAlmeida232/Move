@@ -1,10 +1,7 @@
 import { act, screen, userEvent } from '@testing-library/react-native';
 
 import PrimeiroAcesso from '../app/primeiro-acesso';
-import {
-  saveOnboarding,
-  skipOnboarding,
-} from '../src/features/onboarding/api';
+import { saveOnboarding, skipOnboarding } from '../src/features/onboarding/api';
 import { renderScreen } from '../test-utils/renderScreen';
 
 jest.mock('../src/features/onboarding/api', () => ({
@@ -29,10 +26,13 @@ beforeEach(() => {
 });
 afterEach(() => jest.useRealTimers());
 
-const esperar = (ms: number) =>
-  act(async () => {
-    await jest.advanceTimersByTimeAsync(ms);
-  });
+// Em passos curtos: cada passo deixa o React desenhar e marcar o próximo timer.
+async function esperar(ms: number) {
+  for (let t = 0; t <= ms; t += 100)
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(Math.min(100, ms - t));
+    });
+}
 const titulo = (texto: RegExp) => screen.getByRole('header', { name: texto });
 const tocar = (role: 'radio' | 'button', name: RegExp) =>
   user.press(screen.getByRole(role, { name }));
@@ -161,7 +161,9 @@ describe('primeiro acesso', () => {
     await tocar('button', /Montar meu plano/);
     await esperar(3000);
 
-    expect(screen.getByText(/Não deu para salvar o seu plano/)).toBeOnTheScreen();
+    expect(
+      screen.getByText(/Não deu para salvar o seu plano/),
+    ).toBeOnTheScreen();
     await tocar('button', /Tentar de novo/);
     await esperar(3000);
     expect(save).toHaveBeenCalledTimes(2);
@@ -209,9 +211,9 @@ describe('primeiro acesso', () => {
     await tocar('radio', /Perder gordura/);
     await esperar(420);
     await tocar('button', /^Idade 26 anos$/);
-    expect(screen.getByRole('button', { name: /^Idade 26 anos$/ })).toHaveAccessibilityState(
-      { selected: true },
-    );
+    expect(
+      screen.getByRole('button', { name: /^Idade 26 anos$/ }),
+    ).toBeSelected();
     await tocar('button', /^Altura 168 cm$/);
     await tocar('radio', /Masculino/);
     await continuar();
@@ -223,7 +225,8 @@ describe('primeiro acesso', () => {
     expect(screen.getByText('69,9')).toBeOnTheScreen();
 
     // Meta acima do peso de hoje não serve para perder.
-    for (let i = 0; i < 12; i++) await tocar('button', /Aumentar peso desejado/);
+    for (let i = 0; i < 12; i++)
+      await tocar('button', /Aumentar peso desejado/);
     expect(screen.getByText('Precisa ser menor que hoje')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: /^Continuar$/ })).toBeDisabled();
     for (let i = 0; i < 3; i++) await tocar('button', /Diminuir peso desejado/);
@@ -241,9 +244,13 @@ describe('primeiro acesso', () => {
     expect(titulo(/Você chega a 74 kg em 16 semanas\./)).toBeOnTheScreen();
     await tocar('radio', /Acelerado/);
     expect(titulo(/em 10 semanas\./)).toBeOnTheScreen();
-    expect(screen.getByText('Mais rápido, porém mais difícil de manter.')).toBeOnTheScreen();
+    expect(
+      screen.getByText('Mais rápido, porém mais difícil de manter.'),
+    ).toBeOnTheScreen();
     await tocar('radio', /Tranquilo/);
-    expect(screen.getByText('Devagar e constante. O mais fácil de manter.')).toBeOnTheScreen();
+    expect(
+      screen.getByText('Devagar e constante. O mais fácil de manter.'),
+    ).toBeOnTheScreen();
   });
 
   it('em casa com equipamentos, escolhe os equipamentos antes de seguir', async () => {
@@ -262,9 +269,7 @@ describe('primeiro acesso', () => {
     await esperar(420);
     expect(titulo(/Onde vai ser o treino\?/)).toBeOnTheScreen();
     await tocar('button', /^Halteres$/);
-    expect(screen.getByRole('button', { name: /^Halteres$/ })).toHaveAccessibilityState({
-      selected: true,
-    });
+    expect(screen.getByRole('button', { name: /^Halteres$/ })).toBeSelected();
     await tocar('button', /^Halteres$/);
     await continuar();
     expect(titulo(/Qual é o seu ritmo na semana\?/)).toBeOnTheScreen();
@@ -288,13 +293,19 @@ describe('primeiro acesso', () => {
     await esperar(420);
     await tocar('button', /^Sábado$/);
     await continuar();
-    await tocar('radio', /Corpo inteiro/);
+    await tocar('radio', /^Corpo inteiro$/);
     await esperar(420);
 
-    expect(screen.getByRole('button', { name: /Montar meu plano/ })).toBeDisabled();
+    expect(
+      screen.getByRole('button', { name: /Montar meu plano/ }),
+    ).toBeDisabled();
     await user.press(screen.getAllByRole('button', { name: /^Joelho$/ })[0]);
-    expect(screen.getByText(/fale com um médico ou fisioterapeuta/)).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: /Montar meu plano/ })).toBeEnabled();
+    expect(
+      screen.getByText(/fale com um médico ou fisioterapeuta/),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByRole('button', { name: /Montar meu plano/ }),
+    ).toBeEnabled();
     await tocar('button', /Nenhuma dor/);
     expect(screen.queryByText(/fale com um médico/)).toBeNull();
   });

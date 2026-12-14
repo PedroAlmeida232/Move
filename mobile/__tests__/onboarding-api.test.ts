@@ -80,7 +80,9 @@ describe('skipOnboarding', () => {
 
 describe('saveOnboarding', () => {
   it('grava plano, metas, peso de hoje e por último o perfil concluído', async () => {
-    mockFetch.mockResolvedValue(resposta(200, { date: '2026-12-14', weightKg: 84, waistCm: null }));
+    mockFetch.mockResolvedValue(
+      resposta(200, { date: '2026-12-14', weightKg: 84, waistCm: null }),
+    );
 
     await saveOnboarding(perfil, '2026-12-14');
 
@@ -93,7 +95,9 @@ describe('saveOnboarding', () => {
 
     const plano = corpo(0);
     expect(plano.profile).toEqual({ name: null, goal: 'Perder gordura' });
-    expect(plano.days.map((d: { weekday: number }) => d.weekday)).toEqual([1, 4]);
+    expect(plano.days.map((d: { weekday: number }) => d.weekday)).toEqual([
+      1, 4,
+    ]);
     expect(plano.days[0].name).toBe('Corpo inteiro A');
     expect(plano.days[0].exercises).toHaveLength(4);
     expect(plano.days[0].exercises[0]).toEqual({
@@ -142,7 +146,9 @@ describe('saveOnboarding', () => {
   it('falha ao gravar o perfil vira exceção', async () => {
     mockFetch.mockResolvedValueOnce(resposta(200, {}));
     mockFetch.mockResolvedValueOnce(resposta(200, {}));
-    mockFetch.mockResolvedValueOnce(resposta(200, { date: '2026-12-14', weightKg: 84, waistCm: null }));
+    mockFetch.mockResolvedValueOnce(
+      resposta(200, { date: '2026-12-14', weightKg: 84, waistCm: null }),
+    );
     mockFetch.mockResolvedValueOnce(resposta(503));
     await expect(saveOnboarding(perfil, '2026-12-14')).rejects.toThrow('(503)');
   });
