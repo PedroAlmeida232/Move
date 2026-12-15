@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
   Linking,
@@ -161,6 +162,12 @@ export default function Ajustes() {
       contentContainerStyle={styles.screen}
     >
       <Section title="Conta">
+        <ListRow
+          icon="body-outline"
+          title="Perfil"
+          subtitle="Objetivo, medidas e treino"
+          onPress={() => router.push('/perfil')}
+        />
         {user?.email ? (
           <ListRow
             icon="person-circle-outline"
