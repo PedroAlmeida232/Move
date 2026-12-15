@@ -23,6 +23,8 @@ const status = getOnboardingStatus as jest.Mock;
 const rotas = {
   _layout: RootLayout,
   'primeiro-acesso': PrimeiroAcesso,
+  // Rota solta, como app/catalogo.tsx: não pode virar o destino do portão.
+  catalogo: () => <Text>Tela Catálogo</Text>,
   '(tabs)/_layout': () => <Stack />,
   '(tabs)/index': function Hoje() {
     const { restart } = useOnboarding();
@@ -58,6 +60,13 @@ describe('portão do primeiro acesso', () => {
     await abrir();
     expect(await screen.findByText('Agora, o seu ritmo.')).toBeOnTheScreen();
     expect(screen.queryByText('Tela Hoje')).toBeNull();
+  });
+
+  it('conta nova não cai numa rota solta, como o catálogo', async () => {
+    status.mockResolvedValue('pendente');
+    await abrir();
+    expect(await screen.findByText('Agora, o seu ritmo.')).toBeOnTheScreen();
+    expect(screen.queryByText('Tela Catálogo')).toBeNull();
   });
 
   it('quem já fez abre direto no app', async () => {
