@@ -1,4 +1,4 @@
-import { render, screen, userEvent } from '@testing-library/react-native';
+import { screen, userEvent, within } from '@testing-library/react-native';
 import * as Haptics from 'expo-haptics';
 import { Stack, Tabs } from 'expo-router';
 import { renderRouter, testRouter } from 'expo-router/testing-library';
@@ -11,9 +11,11 @@ import { getAchievements } from '../src/features/progress/api';
 import { getWeights } from '../src/features/weight/api';
 import { getPlan, getWorkouts, postWorkout } from '../src/features/workout/api';
 import { fakeToday } from '../test-utils/fakeToday';
+import { renderScreen } from '../test-utils/renderScreen';
 
 jest.mock('expo-haptics', () => ({
   notificationAsync: jest.fn(),
+  selectionAsync: jest.fn(),
   NotificationFeedbackType: { Success: 'success' },
 }));
 jest.mock('../src/features/workout/api', () => ({
@@ -128,31 +130,36 @@ describe('tela Progresso', () => {
     historico({ sessions: treinos(10), meals: 7, weights: 1 });
     await renderRouter(rotas, { initialUrl: '/' });
 
-    expect(await screen.findByText('Nível 2 · Ativo')).toBeOnTheScreen();
+    expect(await screen.findByText('Nível 2')).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Ativo' })).toBeOnTheScreen();
     expect(screen.getByText('650 XP')).toBeOnTheScreen();
     expect(
       screen.getByRole('progressbar', { name: 'Progresso do nível' }),
     ).toHaveAccessibilityValue({ now: 10 });
-    expect(screen.getByText('Faltam 1350 XP para Focado')).toBeOnTheScreen();
+    expect(screen.getByText('Faltam 1.350 XP para Focado')).toBeOnTheScreen();
   });
 
   it('mostra a sequência atual, o recorde e os treinos completos', async () => {
     historico({ sessions: treinos(10) });
     await renderRouter(rotas, { initialUrl: '/' });
 
-    expect(await screen.findByText('10 dias seguidos')).toBeOnTheScreen();
-    expect(screen.getByText('Recorde: 10 dias')).toBeOnTheScreen();
-    expect(screen.getByText('10 treinos completos')).toBeOnTheScreen();
+    expect(
+      await screen.findByLabelText('Sequência atual: 10 dias'),
+    ).toBeOnTheScreen();
+    expect(screen.getByLabelText('Recorde: 10 dias')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Treinos completos: 10')).toBeOnTheScreen();
   });
 
   it('no começo: Iniciante, sem sequência e todas as conquistas bloqueadas', async () => {
     historico();
     await renderRouter(rotas, { initialUrl: '/' });
 
-    expect(await screen.findByText('Nível 1 · Iniciante')).toBeOnTheScreen();
-    expect(screen.getByText('0 dias seguidos')).toBeOnTheScreen();
+    expect(
+      await screen.findByRole('header', { name: 'Iniciante' }),
+    ).toBeOnTheScreen();
+    expect(screen.getByLabelText('Sequência atual: 0 dias')).toBeOnTheScreen();
     expect(screen.getByText('Conquistas 0/8')).toBeOnTheScreen();
-    expect(screen.getAllByText('Bloqueada')).toHaveLength(8);
+    expect(screen.getAllByLabelText(/Bloqueada\./)).toHaveLength(8);
   });
 
   it('no nível máximo, avisa que não há próximo', async () => {
@@ -164,7 +171,9 @@ describe('tela Progresso', () => {
     historico({ sessions });
     await renderRouter(rotas, { initialUrl: '/' });
 
-    expect(await screen.findByText('Nível 5 · Elite')).toBeOnTheScreen();
+    expect(
+      await screen.findByRole('header', { name: 'Elite' }),
+    ).toBeOnTheScreen();
     expect(screen.getByText('Nível máximo')).toBeOnTheScreen();
   });
 
@@ -178,10 +187,43 @@ describe('tela Progresso', () => {
     expect(await screen.findByText('Conquistas 1/8')).toBeOnTheScreen();
     expect(
       screen.getByLabelText(
-        'Primeiro treino, desbloqueada em 20/11. Conclua um treino completo',
+        'Primeiro treino. Desbloqueada em 20/11. Conclua um treino completo',
       ),
     ).toBeOnTheScreen();
-    expect(screen.getAllByText('Bloqueada')).toHaveLength(7);
+    expect(screen.getAllByLabelText(/Bloqueada\./)).toHaveLength(7);
+  });
+
+  it('conquista bloqueada é anunciada como bloqueada, com o que falta', async () => {
+    historico();
+    await renderRouter(rotas, { initialUrl: '/' });
+
+    const bloqueada = await screen.findByLabelText(
+      '10 treinos. Bloqueada. Para desbloquear: Conclua 10 treinos completos',
+    );
+    expect(bloqueada).toBeDisabled();
+    expect(
+      within(bloqueada).getByTestId('icone-lock-closed', {
+        includeHiddenElements: true,
+      }),
+    ).toBeOnTheScreen();
+  });
+
+  it('conquista desbloqueada fica colorida, com troféu', async () => {
+    historico({
+      sessions: treinos(1),
+      achievements: [{ code: 'first', unlockedAt: '2026-11-20T15:05:00.000Z' }],
+    });
+    await renderRouter(rotas, { initialUrl: '/' });
+
+    const feita = await screen.findByLabelText(
+      /^Primeiro treino\. Desbloqueada/,
+    );
+    expect(feita).not.toBeDisabled();
+    expect(
+      within(feita).getByTestId('icone-trophy', {
+        includeHiddenElements: true,
+      }),
+    ).toBeOnTheScreen();
   });
 
   it('busca de novo ao voltar para a aba, e a conquista nova aparece', async () => {
@@ -215,7 +257,9 @@ describe('tela Progresso', () => {
     ).toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Tentar de novo' }));
 
-    expect(await screen.findByText('Nível 1 · Iniciante')).toBeOnTheScreen();
+    expect(
+      await screen.findByRole('header', { name: 'Iniciante' }),
+    ).toBeOnTheScreen();
   });
 
   it('mostra o estado de carregando', async () => {
@@ -223,13 +267,17 @@ describe('tela Progresso', () => {
     mocks.achievements.mockReturnValue(new Promise(() => {}));
     await renderRouter(rotas, { initialUrl: '/' });
 
-    expect(screen.getByText('Carregando progresso…')).toBeOnTheScreen();
+    expect(
+      screen.getAllByRole('progressbar', { name: 'Carregando' }).length,
+    ).toBeGreaterThan(0);
   });
 });
 
 describe('celebração de nível na tela Hoje', () => {
   async function concluirTreino(user: ReturnType<typeof userEvent.setup>) {
-    await screen.findByText('Serrote');
+    await user.press(
+      await screen.findByRole('button', { name: 'Começar treino' }),
+    );
     for (const nome of ['Serrote', 'Face pull']) {
       for (const n of [1, 2]) {
         await user.press(
@@ -248,7 +296,7 @@ describe('celebração de nível na tela Hoje', () => {
     historico({ sessions: treinos(8, 19) });
     mocks.post.mockResolvedValue(undefined);
     const user = userEvent.setup();
-    await render(<Hoje />);
+    await renderScreen(<Hoje />);
 
     await concluirTreino(user);
 
@@ -264,7 +312,7 @@ describe('celebração de nível na tela Hoje', () => {
     historico();
     mocks.post.mockResolvedValue(undefined);
     const user = userEvent.setup();
-    await render(<Hoje />);
+    await renderScreen(<Hoje />);
 
     await concluirTreino(user);
 
@@ -278,7 +326,7 @@ describe('celebração de nível na tela Hoje', () => {
     mocks.workouts.mockRejectedValue(new Error('rede'));
     mocks.post.mockResolvedValue(undefined);
     const user = userEvent.setup();
-    await render(<Hoje />);
+    await renderScreen(<Hoje />);
 
     await concluirTreino(user);
 
