@@ -47,6 +47,10 @@ function Navigator() {
                 headerBackTitle: 'Voltar',
               }}
             />
+            {/* Toda rota precisa estar num grupo: uma rota solta vira o destino
+                quando a tela pedida está bloqueada (era o catálogo no lugar do
+                primeiro acesso). */}
+            <Stack.Screen name="catalogo" />
           </Stack.Protected>
           <Stack.Protected guard={onboarding}>
             <Stack.Screen
