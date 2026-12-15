@@ -164,7 +164,7 @@ export function canContinue(step: Step, a: Answers): boolean {
 /** Ao escolher o objetivo, sugere uma meta: 6 kg a menos para perder, 4 a mais para ganhar. */
 export function chooseGoal(a: Answers, goal: Goal): Answers {
   const delta = goal === 'perder' ? -6 : goal === 'ganhar' ? 4 : 0;
-  return { ...a, goal, targetKg: a.weightKg + delta };
+  return { ...a, goal, targetKg: Math.round((a.weightKg + delta) * 10) / 10 };
 }
 
 /** Soma `delta` com uma casa decimal, dentro de [min, max]. */
