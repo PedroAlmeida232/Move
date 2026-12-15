@@ -26,4 +26,10 @@ describe('deleteAccount', () => {
       'Falha ao excluir a conta (500)',
     );
   });
+
+  it('guarda o status da resposta no erro', async () => {
+    mockFetch.mockResolvedValue(resposta(503));
+
+    await expect(deleteAccount()).rejects.toMatchObject({ status: 503 });
+  });
 });

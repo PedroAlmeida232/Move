@@ -18,6 +18,10 @@ describe('authErrorMessage', () => {
       'Muitas tentativas. Aguarde um pouco e tente de novo.',
     ],
     [
+      'auth/operation-not-allowed',
+      'Essa forma de entrar ainda não está ativada. Use outra por enquanto.',
+    ],
+    [
       'auth/network-request-failed',
       'Sem conexão com a internet. Verifique e tente de novo.',
     ],
@@ -25,10 +29,31 @@ describe('authErrorMessage', () => {
     expect(authErrorMessage({ code })).toBe(message);
   });
 
-  it('usa uma mensagem genérica para códigos desconhecidos e erros sem código', () => {
+  it('mostra o código quando não sabe traduzir, para achar a causa', () => {
+    expect(authErrorMessage({ code: 'auth/qualquer-outro' })).toBe(
+      'Algo deu errado (auth/qualquer-outro). Tente de novo.',
+    );
+    expect(authErrorMessage({ code: 'ERR_REQUEST_UNKNOWN' })).toBe(
+      'Algo deu errado (ERR_REQUEST_UNKNOWN). Tente de novo.',
+    );
+    expect(authErrorMessage({ code: -5 })).toBe(
+      'Algo deu errado (-5). Tente de novo.',
+    );
+  });
+
+  it('sem código, mostra o começo da mensagem do erro', () => {
+    expect(authErrorMessage(new Error('Sem token do Google'))).toBe(
+      'Algo deu errado (Sem token do Google). Tente de novo.',
+    );
+    expect(authErrorMessage(new Error('x'.repeat(200)))).toBe(
+      `Algo deu errado (${'x'.repeat(80)}…). Tente de novo.`,
+    );
+  });
+
+  it('usa a mensagem genérica quando o erro não diz nada', () => {
     const generic = 'Algo deu errado. Tente de novo.';
-    expect(authErrorMessage({ code: 'auth/qualquer-outro' })).toBe(generic);
-    expect(authErrorMessage(new Error('boom'))).toBe(generic);
+    expect(authErrorMessage({ code: '' })).toBe(generic);
+    expect(authErrorMessage(new Error(''))).toBe(generic);
     expect(authErrorMessage(null)).toBe(generic);
     expect(authErrorMessage('texto')).toBe(generic);
   });

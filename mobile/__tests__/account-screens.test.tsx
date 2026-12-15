@@ -197,4 +197,43 @@ describe('excluir conta', () => {
       screen.getByRole('button', { name: 'Excluir definitivamente' }),
     ).toBeEnabled();
   });
+
+  it('com o servidor sem a exclusão configurada (503), diz que está indisponível', async () => {
+    const user = userEvent.setup();
+    mockDelete.mockRejectedValue(
+      Object.assign(new Error('503'), { status: 503 }),
+    );
+    await abrir('/ajustes');
+
+    await user.press(screen.getByRole('button', { name: 'Excluir conta' }));
+    await user.press(
+      screen.getByRole('button', { name: 'Excluir definitivamente' }),
+    );
+
+    expect(
+      screen.getByText(
+        'A exclusão de conta está indisponível no momento. Tente mais tarde.',
+      ),
+    ).toBeOnTheScreen();
+    expect(mockSignOut).not.toHaveBeenCalled();
+  });
+
+  it('com outro status da API, mostra o código do erro', async () => {
+    const user = userEvent.setup();
+    mockDelete.mockRejectedValue(
+      Object.assign(new Error('405'), { status: 405 }),
+    );
+    await abrir('/ajustes');
+
+    await user.press(screen.getByRole('button', { name: 'Excluir conta' }));
+    await user.press(
+      screen.getByRole('button', { name: 'Excluir definitivamente' }),
+    );
+
+    expect(
+      screen.getByText(
+        'Não foi possível excluir a conta (erro 405). Tente de novo.',
+      ),
+    ).toBeOnTheScreen();
+  });
 });
