@@ -218,6 +218,12 @@ describe('chooseGoal', () => {
       targetKg: 84,
     });
   });
+
+  it('o peso sugerido tem uma casa decimal, que é o que a API aceita', () => {
+    const a = { ...initialAnswers(), weightKg: 64.1 };
+    expect(chooseGoal(a, 'perder').targetKg).toBe(58.1);
+    expect(chooseGoal({ ...a, weightKg: 35.2 }, 'ganhar').targetKg).toBe(39.2);
+  });
 });
 
 describe('adjust', () => {

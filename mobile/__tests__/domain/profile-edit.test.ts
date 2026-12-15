@@ -127,6 +127,15 @@ describe('withGoal', () => {
     });
   });
 
+  it('voltar para perder sugere 6 kg a menos, em uma casa decimal', () => {
+    const ganhando: Profile = { ...base, goal: 'ganhar', weightKg: 64.1, targetKg: 68 };
+    expect(withGoal(ganhando, 'perder')).toEqual({
+      ...ganhando,
+      goal: 'perder',
+      targetKg: 58.1,
+    });
+  });
+
   it('manter o mesmo objetivo não mexe no peso desejado', () => {
     expect(withGoal(base, 'perder')).toBe(base);
   });
