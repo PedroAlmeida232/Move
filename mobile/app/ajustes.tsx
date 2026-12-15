@@ -44,6 +44,16 @@ import { Card } from '../src/lib/ui/Card';
 import { ListRow } from '../src/lib/ui/ListRow';
 import { SwitchRow } from '../src/lib/ui/SwitchRow';
 
+// 503: a API ainda não tem a chave de administrador do Firebase.
+function mensagemDeExclusao(erro: unknown): string {
+  const status = (erro as { status?: unknown } | null)?.status;
+  if (status === 503)
+    return 'A exclusão de conta está indisponível no momento. Tente mais tarde.';
+  if (typeof status === 'number')
+    return `Não foi possível excluir a conta (erro ${status}). Tente de novo.`;
+  return 'Não foi possível excluir a conta. Tente de novo.';
+}
+
 type Exclusao = 'fechada' | 'confirmando' | 'excluindo' | 'erro';
 type Exportacao = 'parada' | 'preparando' | 'pronta' | 'erro';
 
@@ -78,6 +88,7 @@ export default function Ajustes() {
   const theme = useTheme();
   const { signOut, user } = useAuth();
   const [exclusao, setExclusao] = useState<Exclusao>('fechada');
+  const [erroExclusao, setErroExclusao] = useState('');
   const excluindo = exclusao === 'excluindo';
   const [exportacao, setExportacao] = useState<Exportacao>('parada');
   const [aparencia, setAparencia] = useState<AppearanceChoice>('auto');
@@ -148,7 +159,8 @@ export default function Ajustes() {
     setExclusao('excluindo');
     try {
       await deleteAccount();
-    } catch {
+    } catch (e) {
+      setErroExclusao(mensagemDeExclusao(e));
       setExclusao('erro');
       return;
     }
@@ -307,11 +319,7 @@ export default function Ajustes() {
               Excluir a conta apaga para sempre seus treinos, refeições, pesos e
               conquistas. Isso não pode ser desfeito.
             </Text>
-            {exclusao === 'erro' ? (
-              <ErrorText>
-                Não foi possível excluir a conta. Tente de novo.
-              </ErrorText>
-            ) : null}
+            {exclusao === 'erro' ? <ErrorText>{erroExclusao}</ErrorText> : null}
             <Button
               title="Excluir definitivamente"
               onPress={excluir}

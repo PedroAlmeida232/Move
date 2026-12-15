@@ -4,5 +4,8 @@ import { apiFetch } from '../../lib/api';
 export async function deleteAccount(): Promise<void> {
   const resposta = await apiFetch('/api/v1/me', { method: 'DELETE' });
   if (!resposta.ok)
-    throw new Error(`Falha ao excluir a conta (${resposta.status})`);
+    throw Object.assign(
+      new Error(`Falha ao excluir a conta (${resposta.status})`),
+      { status: resposta.status },
+    );
 }
