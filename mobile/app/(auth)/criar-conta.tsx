@@ -12,7 +12,7 @@ import {
 import { authErrorMessage } from '../../src/domain/auth-errors';
 import {
   validateEmail,
-  validatePassword,
+  validateNewPassword,
 } from '../../src/domain/auth-validation';
 import {
   AuthScreen,
@@ -49,7 +49,7 @@ export default function CriarConta() {
   async function submit() {
     const found = {
       email: validateEmail(email) ?? undefined,
-      password: validatePassword(password) ?? undefined,
+      password: validateNewPassword(password) ?? undefined,
       consent: consent ? undefined : CONSENT_REQUIRED,
     };
     setErrors(found);

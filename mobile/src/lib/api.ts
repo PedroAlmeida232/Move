@@ -1,6 +1,15 @@
 import { getAuth, signOut } from '@react-native-firebase/auth';
 
+/** No app publicado, o token e os dados de saúde só saem por HTTPS. */
+function enderecoDaApi() {
+  const url = process.env.EXPO_PUBLIC_API_URL;
+  if (!__DEV__ && !url?.startsWith('https://'))
+    throw new Error('A API precisa de HTTPS');
+  return url;
+}
+
 async function enviar(path: string, init: RequestInit, forceRefresh: boolean) {
+  const endereco = enderecoDaApi();
   const user = getAuth().currentUser;
   if (!user) throw new Error('Sem sessão');
 
@@ -8,7 +17,7 @@ async function enviar(path: string, init: RequestInit, forceRefresh: boolean) {
   const headers = new Headers(init.headers);
   headers.set('Authorization', `Bearer ${token}`);
 
-  return fetch(`${process.env.EXPO_PUBLIC_API_URL}${path}`, {
+  return fetch(`${endereco}${path}`, {
     ...init,
     headers,
   });

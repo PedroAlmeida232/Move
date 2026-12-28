@@ -8,7 +8,7 @@ const MESSAGES: Record<string, string> = {
   'auth/user-not-found': WRONG_CREDENTIALS,
   'auth/invalid-email': 'Informe um e-mail válido.',
   'auth/email-already-in-use': 'Já existe uma conta com esse e-mail.',
-  'auth/weak-password': 'A senha deve ter pelo menos 6 caracteres.',
+  'auth/weak-password': 'A senha deve ter pelo menos 8 caracteres.',
   'auth/user-disabled': 'Esta conta foi desativada.',
   'auth/account-exists-with-different-credential':
     'Este e-mail já usa outra forma de entrar. Entre como da primeira vez.',

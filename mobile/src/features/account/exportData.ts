@@ -1,5 +1,6 @@
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
+import { Platform } from 'react-native';
 
 import { exportFileName, exportPayload } from '../../domain/export';
 import { getMealHistory } from '../meal/api';
@@ -30,10 +31,16 @@ export async function exportMyData(email: string | null, today: string) {
   );
   const file = new File(Paths.cache, exportFileName(today));
   file.create({ overwrite: true });
-  file.write(JSON.stringify(payload, null, 2));
-  await Sharing.shareAsync(file.uri, {
-    mimeType: 'application/json',
-    UTI: 'public.json',
-    dialogTitle: 'Meus dados do Move',
-  });
+  try {
+    file.write(JSON.stringify(payload, null, 2));
+    await Sharing.shareAsync(file.uri, {
+      mimeType: 'application/json',
+      UTI: 'public.json',
+      dialogTitle: 'Meus dados do Move',
+    });
+  } finally {
+    // São dados de saúde: a cópia não fica no aparelho. No Android, o app que recebe
+    // pode ler o arquivo depois que a janela fecha; lá ele sai com a limpeza do cache.
+    if (Platform.OS === 'ios') file.delete();
+  }
 }
