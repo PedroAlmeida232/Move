@@ -12,6 +12,7 @@ import { fakeToday } from '../test-utils/fakeToday';
 import { renderScreen } from '../test-utils/renderScreen';
 
 const mockWrite = jest.fn();
+const mockDelete = jest.fn();
 jest.mock('expo-file-system', () => ({
   Paths: { cache: 'cache' },
   File: jest.fn(),
@@ -50,6 +51,7 @@ beforeEach(() => {
       uri: `file:///cache/${name}`,
       create: jest.fn(),
       write: (text: string) => mockWrite(name, text),
+      delete: () => mockDelete(name),
     }),
   );
   (useAuth as jest.Mock).mockReturnValue({
@@ -129,5 +131,37 @@ describe('exportar meus dados', () => {
       screen.getByRole('button', { name: 'Exportar meus dados, Preparando…' }),
     );
     expect(getPlan).toHaveBeenCalledTimes(1);
+  });
+
+  it('apaga o arquivo do aparelho só depois de compartilhar', async () => {
+    dados();
+    (Sharing.shareAsync as jest.Mock).mockImplementation(async () => {
+      expect(mockDelete).not.toHaveBeenCalled();
+    });
+    const user = userEvent.setup();
+    await renderScreen(<Ajustes />);
+
+    await user.press(
+      screen.getByRole('button', { name: 'Exportar meus dados' }),
+    );
+
+    expect(await screen.findByText('Dados exportados')).toBeOnTheScreen();
+    expect(mockDelete).toHaveBeenCalledWith('move-dados-2026-11-27.json');
+  });
+
+  it('apaga o arquivo também quando o compartilhamento falha', async () => {
+    dados();
+    (Sharing.shareAsync as jest.Mock).mockRejectedValue(new Error('falhou'));
+    const user = userEvent.setup();
+    await renderScreen(<Ajustes />);
+
+    await user.press(
+      screen.getByRole('button', { name: 'Exportar meus dados' }),
+    );
+
+    await screen.findByText(
+      'Não foi possível exportar seus dados. Tente de novo.',
+    );
+    expect(mockDelete).toHaveBeenCalledWith('move-dados-2026-11-27.json');
   });
 });

@@ -281,7 +281,7 @@ describe('criar conta', () => {
 
     expect(screen.getByText('Informe um e-mail válido.')).toBeOnTheScreen();
     expect(
-      screen.getByText('A senha deve ter pelo menos 6 caracteres.'),
+      screen.getByText('A senha deve ter pelo menos 8 caracteres.'),
     ).toBeOnTheScreen();
     expect(createUserWithEmailAndPassword).not.toHaveBeenCalled();
   });

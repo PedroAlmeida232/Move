@@ -82,4 +82,43 @@ describe('apiFetch', () => {
 
     expect(fetchMock).not.toHaveBeenCalled();
   });
+
+  describe('no app publicado (fora do modo de desenvolvimento)', () => {
+    const global = globalThis as unknown as { __DEV__: boolean };
+    beforeEach(() => {
+      global.__DEV__ = false;
+    });
+    afterEach(() => {
+      global.__DEV__ = true;
+    });
+
+    it.each(['http://api.exemplo.com', undefined])(
+      'com o endereço %s não envia o token',
+      async (url) => {
+        if (url) process.env.EXPO_PUBLIC_API_URL = url;
+        else delete process.env.EXPO_PUBLIC_API_URL;
+
+        await expect(apiFetch('/api/v1/me')).rejects.toThrow('HTTPS');
+
+        expect(fetchMock).not.toHaveBeenCalled();
+      },
+    );
+
+    it('com HTTPS funciona', async () => {
+      fetchMock.mockResolvedValue(resposta(200));
+
+      await expect(apiFetch('/api/v1/me')).resolves.toMatchObject({
+        status: 200,
+      });
+    });
+  });
+
+  it('em desenvolvimento aceita a API local em HTTP', async () => {
+    process.env.EXPO_PUBLIC_API_URL = 'http://192.168.0.10:8080';
+    fetchMock.mockResolvedValue(resposta(200));
+
+    await apiFetch('/api/v1/me');
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
 });

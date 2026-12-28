@@ -1,5 +1,6 @@
 import {
   validateEmail,
+  validateNewPassword,
   validatePassword,
 } from '../../src/domain/auth-validation';
 
@@ -37,5 +38,14 @@ describe('validatePassword', () => {
   it('aceita 6 caracteres ou mais (limite inclusivo)', () => {
     expect(validatePassword('123456')).toBeNull();
     expect(validatePassword('uma senha longa')).toBeNull();
+  });
+});
+
+describe('validateNewPassword', () => {
+  it('conta nova exige pelo menos 8 caracteres', () => {
+    expect(validateNewPassword('1234567')).toBe(
+      'A senha deve ter pelo menos 8 caracteres.',
+    );
+    expect(validateNewPassword('12345678')).toBeNull();
   });
 });
