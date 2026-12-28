@@ -6,6 +6,7 @@ import br.app.move.meal.MealData.Goals;
 import br.app.move.meal.MealData.MealRequest;
 import br.app.move.meal.MealData.MealView;
 import br.app.move.meal.MealData.Totals;
+import br.app.move.validation.DataAceita;
 import jakarta.validation.Valid;
 import java.time.LocalDate;
 import java.util.List;
@@ -35,6 +36,7 @@ public class MealService {
 
     @Transactional
     public MealView create(UUID userId, @Valid MealRequest r) {
+        DataAceita.conferir(r.date());
         Meal meal = meals.save(new Meal(userId, r.date(), r.name(), r.kcal(), r.proteinG(), r.carbsG(), r.fatG()));
         achievements.evaluate(userId);
         return toView(meal);

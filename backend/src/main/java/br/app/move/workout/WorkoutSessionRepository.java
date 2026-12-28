@@ -23,5 +23,8 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
     @Query("select s from WorkoutSession s where s.userId = :userId order by s.performedAt, s.id")
     List<WorkoutSession> findAllOfUser(UUID userId);
 
+    @Query("select count(w) from WorkoutSet w where w.session.userId = :userId")
+    long countSets(UUID userId);
+
     Optional<WorkoutSession> findByIdAndUserId(UUID id, UUID userId);
 }

@@ -1,12 +1,14 @@
 package br.app.move.workout;
 
 import br.app.move.achievement.AchievementService;
+import br.app.move.validation.DataAceita;
 import br.app.move.workout.WorkoutData.Request;
 import br.app.move.workout.WorkoutData.Response;
 import br.app.move.workout.WorkoutData.SetData;
 import jakarta.validation.Valid;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -19,6 +21,8 @@ import org.springframework.web.server.ResponseStatusException;
 @Validated
 public class WorkoutService {
 
+    /** Cada treino salvo relê o histórico; mais de 15 anos de treino cabem aqui. */
+    static final long SERIES_MAXIMAS = 100_000;
     static final Duration INTERVALO_MAXIMO = Duration.ofDays(366);
 
     private final WorkoutSessionRepository sessions;
@@ -31,6 +35,10 @@ public class WorkoutService {
 
     @Transactional
     public Response create(UUID userId, @Valid Request request) {
+        DataAceita.conferir(request.performedAt().atZone(ZoneOffset.UTC).toLocalDate());
+        if (sessions.countSets(userId) + request.sets().size() > SERIES_MAXIMAS) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Limite de séries atingido");
+        }
         WorkoutSession session = new WorkoutSession(userId, request.performedAt(), request.name());
         for (SetData s : request.sets()) {
             session.addSet(s.exercise(), s.weightKg(), s.reps());

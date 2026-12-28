@@ -74,7 +74,9 @@ final class AchievementRules {
     }
 
     private static boolean onlyRestBetween(LocalDate from, LocalDate to, Set<Integer> restWeekdays) {
-        for (LocalDate d = from.plusDays(1); d.isBefore(to); d = d.plusDays(1)) {
+        // Uma semana já passa por todos os dias: olhar além dela não muda a resposta.
+        LocalDate fim = to.isAfter(from.plusDays(8)) ? from.plusDays(8) : to;
+        for (LocalDate d = from.plusDays(1); d.isBefore(fim); d = d.plusDays(1)) {
             if (!restWeekdays.contains(d.getDayOfWeek().getValue() % 7)) {
                 return false;
             }

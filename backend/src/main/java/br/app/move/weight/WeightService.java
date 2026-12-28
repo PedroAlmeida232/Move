@@ -1,6 +1,7 @@
 package br.app.move.weight;
 
 import br.app.move.achievement.AchievementService;
+import br.app.move.validation.DataAceita;
 import br.app.move.weight.WeightData.Entry;
 import br.app.move.weight.WeightData.EntryRequest;
 import jakarta.validation.Valid;
@@ -31,6 +32,7 @@ public class WeightService {
     /** Um registro por dia: o segundo do mesmo dia atualiza o primeiro. */
     @Transactional
     public Entry put(UUID userId, LocalDate date, @Valid EntryRequest request) {
+        DataAceita.conferir(date);
         WeightEntryId id = new WeightEntryId(userId, date);
         WeightEntry entry = entries.findById(id).orElseGet(() -> new WeightEntry(id, null, null));
         entry.update(request.weightKg(), request.waistCm());
