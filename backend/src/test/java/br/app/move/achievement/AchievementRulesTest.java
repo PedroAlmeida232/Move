@@ -168,4 +168,15 @@ class AchievementRulesTest {
         assertThat(AchievementRules.hasRecord(
                 List.of(kg("Supino", "25"), kg("Supino", "20"), kg("Supino", "26")))).isTrue();
     }
+
+    @Test
+    void planoSoDeDescansoComDatasMuitoDistantesNaoTravaOCalculo() {
+        Set<Integer> todos = Set.of(0, 1, 2, 3, 4, 5, 6);
+        List<LocalDate> dias = List.of(LocalDate.of(-900_000, 1, 1), LocalDate.of(900_000, 1, 1));
+
+        int maior = org.junit.jupiter.api.Assertions.assertTimeoutPreemptively(
+                java.time.Duration.ofMillis(500), () -> AchievementRules.longestStreak(dias, todos));
+
+        assertThat(maior).isEqualTo(2);
+    }
 }
