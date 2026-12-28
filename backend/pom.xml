@@ -15,6 +15,10 @@
     <description>Backend do app Move</description>
     <properties>
         <java.version>21</java.version>
+        <!-- Correções de segurança mais novas que as do Spring Boot 3.5.16, o último 3.5 gratuito. -->
+        <tomcat.version>10.1.63</tomcat.version>
+        <jackson-bom.version>2.21.10</jackson-bom.version>
+        <postgresql.version>42.7.15</postgresql.version>
     </properties>
     <dependencies>
         <dependency>
